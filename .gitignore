@@ -1,0 +1,27 @@
+# Variáveis de ambiente — NUNCA commitar
+.env
+.env.local
+.env.*.local
+
+# Dependências
+node_modules/
+
+# Build
+dist/
+
+# Dados de clientes (JSONs gerados pelo fetch — sensíveis)
+public/accounts.json
+public/all_campaigns.json
+public/campaigns_by_period.json
+public/daily_data.json
+public/daily_campaigns.json
+public/ads_by_period.json
+public/last_update.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
