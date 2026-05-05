@@ -82,7 +82,7 @@ function generateRecs(c) {
 }
 
 // ─── colours & theme ──────────────────────────────────────────────────────────
-const COLORS = ['#6366f1','#8b5cf6','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444','#14b8a6']
+const COLORS = ['#9333ea','#a855f7','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444','#14b8a6']
 const BADGE  = {
   success: { bg:'#052e16', color:'#4ade80', border:'#166534' },
   warning: { bg:'#422006', color:'#fbbf24', border:'#854d0e' },
@@ -102,7 +102,7 @@ function Badge({ type, children }) {
   )
 }
 
-function Kpi({ label, value, sub, color='#6366f1', large }) {
+function Kpi({ label, value, sub, color='#9333ea', large }) {
   return (
     <div style={{ background:'#1e2130', borderRadius:12, padding:'18px 22px',
       borderLeft:`4px solid ${color}`, display:'flex', flexDirection:'column', gap:3 }}>
@@ -141,7 +141,7 @@ function AnalysisRenderer({ text }) {
         if (line.startsWith('## ')) {
           return (
             <div key={i} style={{ marginTop:i>0?22:0, marginBottom:8, paddingBottom:6, borderBottom:'1px solid #334155' }}>
-              <span style={{ fontSize:14, fontWeight:700, color:'#a5b4fc' }}>{line.slice(3)}</span>
+              <span style={{ fontSize:14, fontWeight:700, color:'#d8b4fe' }}>{line.slice(3)}</span>
             </div>
           )
         }
@@ -152,7 +152,7 @@ function AnalysisRenderer({ text }) {
           const parts = line.slice(2).split(/\*\*(.*?)\*\*/g)
           return (
             <div key={i} style={{ display:'flex', gap:8, marginBottom:3, paddingLeft:8 }}>
-              <span style={{ color:'#6366f1', flexShrink:0, marginTop:2 }}>▸</span>
+              <span style={{ color:'#9333ea', flexShrink:0, marginTop:2 }}>▸</span>
               <span style={{ fontSize:13, color:'#cbd5e1', lineHeight:1.6 }}>
                 {parts.map((p,j) => j%2===1 ? <strong key={j} style={{ color:'#f1f5f9' }}>{p}</strong> : p)}
               </span>
@@ -164,7 +164,7 @@ function AnalysisRenderer({ text }) {
           const parts = line.replace(/^\d+\.\s*/, '').split(/\*\*(.*?)\*\*/g)
           return (
             <div key={i} style={{ display:'flex', gap:8, marginBottom:4, paddingLeft:8 }}>
-              <span style={{ color:'#6366f1', fontWeight:700, flexShrink:0, fontSize:13 }}>{num}.</span>
+              <span style={{ color:'#9333ea', fontWeight:700, flexShrink:0, fontSize:13 }}>{num}.</span>
               <span style={{ fontSize:13, color:'#cbd5e1', lineHeight:1.6 }}>
                 {parts.map((p,j) => j%2===1 ? <strong key={j} style={{ color:'#f1f5f9' }}>{p}</strong> : p)}
               </span>
@@ -304,7 +304,7 @@ function ClientReport({ data, period, accountFilter, dailyData, adsByPeriod }) {
               Relatório de Performance · Últimos {periodLabel}
             </p>
           </div>
-          <div style={{ background:'#6366f1', color:'#fff', borderRadius:8,
+          <div style={{ background:'#9333ea', color:'#fff', borderRadius:8,
             padding:'8px 18px', fontSize:13, fontWeight:600 }}>
             {new Date().toLocaleDateString('pt-BR')}
           </div>
@@ -331,7 +331,7 @@ function ClientReport({ data, period, accountFilter, dailyData, adsByPeriod }) {
 
       {/* 3 KPIs */}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:16, marginBottom:24 }}>
-        <Kpi label="Valor Investido"    value={fmtR$(t.spend)}                                sub={`${t.count} campanhas`}     color="#6366f1" large />
+        <Kpi label="Valor Investido"    value={fmtR$(t.spend)}                                sub={`${t.count} campanhas`}     color="#9333ea" large />
         <Kpi label="Conversas / Leads"  value={t.leads.toLocaleString('pt-BR')}               sub="Mensagens + formulários"    color="#10b981" large />
         <Kpi label="Custo por Resultado" value={t.cpl ? fmtR$(t.cpl) : '—'}                  sub="Investimento ÷ Conversões"  color="#f59e0b" large />
       </div>
@@ -378,7 +378,7 @@ function ClientReport({ data, period, accountFilter, dailyData, adsByPeriod }) {
                 {chartDays.map((d, i) => (
                   <Cell
                     key={i}
-                    fill={d.Mensagens === maxMsgs && d.Mensagens > 0 ? '#10b981' : '#6366f1'}
+                    fill={d.Mensagens === maxMsgs && d.Mensagens > 0 ? '#10b981' : '#9333ea'}
                     opacity={d.Mensagens === 0 ? 0.25 : 1}
                   />
                 ))}
@@ -390,7 +390,7 @@ function ClientReport({ data, period, accountFilter, dailyData, adsByPeriod }) {
         {/* Legenda */}
         <div style={{ display:'flex', gap:20, marginTop:12, justifyContent:'center' }}>
           <div style={{ display:'flex', alignItems:'center', gap:6, fontSize:11, color:'#94a3b8' }}>
-            <span style={{ width:12, height:12, borderRadius:3, background:'#6366f1', display:'inline-block' }}/>
+            <span style={{ width:12, height:12, borderRadius:3, background:'#9333ea', display:'inline-block' }}/>
             Dias normais
           </div>
           <div style={{ display:'flex', alignItems:'center', gap:6, fontSize:11, color:'#94a3b8' }}>
@@ -573,7 +573,7 @@ function ManagerReport({ data, period, allTime, accountFilter }) {
         <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
           <div style={{ background:'#1a1f2e', borderRadius:8, padding:'8px 14px', fontSize:12 }}>
             <span style={{ color:'#64748b' }}>vs. total histórico:</span>
-            <span style={{ color:'#6366f1', fontWeight:700, marginLeft:6 }}>
+            <span style={{ color:'#9333ea', fontWeight:700, marginLeft:6 }}>
               {tAll.spend > 0 ? ((t.spend/tAll.spend)*100).toFixed(1)+'% do gasto' : '—'}
             </span>
           </div>
@@ -582,8 +582,8 @@ function ManagerReport({ data, period, allTime, accountFilter }) {
 
       {/* Full KPI grid */}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(180px,1fr))', gap:14 }}>
-        <Kpi label="Gasto no Período"   value={fmtR$(t.spend)}                       color="#6366f1" />
-        <Kpi label="Impressões"         value={t.imps.toLocaleString('pt-BR')}        color="#8b5cf6" />
+        <Kpi label="Gasto no Período"   value={fmtR$(t.spend)}                       color="#9333ea" />
+        <Kpi label="Impressões"         value={t.imps.toLocaleString('pt-BR')}        color="#a855f7" />
         <Kpi label="Cliques"            value={t.clicks.toLocaleString('pt-BR')}      color="#ec4899" />
         <Kpi label="Alcance"            value={t.reach.toLocaleString('pt-BR')}       color="#f59e0b" />
         <Kpi label="Leads / Conversas"  value={t.leads.toLocaleString('pt-BR')}       color="#10b981" />
@@ -619,7 +619,7 @@ function ManagerReport({ data, period, allTime, accountFilter }) {
                           background:COLORS[i%COLORS.length], marginRight:8 }}/>
                         {a.name}
                       </td>
-                      <td style={{ padding:'10px 14px', color:'#6366f1', fontWeight:600 }}>{fmtR$(a.spend)}</td>
+                      <td style={{ padding:'10px 14px', color:'#9333ea', fontWeight:600 }}>{fmtR$(a.spend)}</td>
                       <td style={{ padding:'10px 14px', color: a.leads>0?'#4ade80':'#64748b', fontWeight:600 }}>{a.leads||'—'}</td>
                       <td style={{ padding:'10px 14px' }}>{cpl ? fmtR$(cpl) : '—'}</td>
                       <td style={{ padding:'10px 14px', color: ctr>2?'#4ade80':ctr>1?'#fbbf24':'#f87171' }}>{fmtPct(ctr)}</td>
@@ -697,7 +697,7 @@ function ManagerReport({ data, period, allTime, accountFilter }) {
                   <tr key={i} style={{ background:i%2===0?'#13161e':'#1e2130', borderBottom:'1px solid #1a1f2e' }}>
                     <td style={{ padding:'9px 12px', maxWidth:240, color:'#f1f5f9' }}>{c.campaign_name}</td>
                     <td style={{ padding:'9px 12px', color:'#94a3b8', whiteSpace:'nowrap' }}>{c.account_name}</td>
-                    <td style={{ padding:'9px 12px', color:'#6366f1', fontWeight:600, whiteSpace:'nowrap' }}>{fmtR$(c.spend,c.currency)}</td>
+                    <td style={{ padding:'9px 12px', color:'#9333ea', fontWeight:600, whiteSpace:'nowrap' }}>{fmtR$(c.spend,c.currency)}</td>
                     <td style={{ padding:'9px 12px', color:leads>0?'#4ade80':'#64748b', fontWeight:600 }}>{leads||'—'}</td>
                     <td style={{ padding:'9px 12px', whiteSpace:'nowrap' }}>{cpl?fmtR$(cpl,c.currency):'—'}</td>
                     <td style={{ padding:'9px 12px', whiteSpace:'nowrap' }}>{parseInt(c.impressions||0).toLocaleString('pt-BR')}</td>
@@ -758,57 +758,49 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
         return parseInt((actions||[]).find(a=>a.action_type==='onsite_conversion.messaging_conversation_started_7d')?.value||0)
       }
 
-      // Build status map
-      const statusMap = {}
-      for (const acc of activeAccs) {
-        const d = await apiFetch(`${API}/${acc.id}/campaigns?fields=id,status,objective,daily_budget&limit=500&access_token=${META_TOKEN}`)
-        ;(d.data||[]).forEach(c => { statusMap[c.id] = { status:c.status, objective:c.objective } })
-      }
+      const newAllTime  = []
+      const newByPeriod = Object.fromEntries(PERIODS.map(p => [p, []]))
+      const dailyRows   = Object.fromEntries(PERIODS.map(p => [p, []]))
+      const newAds      = Object.fromEntries(PERIODS.map(p => [p, []]))
 
-      // All-time + by-period campaign insights
-      const newAllTime = []
-      const newByPeriod = {}
-      for (const period of PERIODS) newByPeriod[period] = []
+      const safe = url => apiFetch(url).catch(() => ({ data: [] }))
 
-      for (const acc of activeAccs) {
-        // All-time
-        const at = await apiFetch(`${API}/${acc.id}/insights?fields=${INS}&date_preset=maximum&level=campaign&limit=200${ATT}&access_token=${META_TOKEN}`)
-        ;(at.data||[]).forEach(c => {
-          const info = statusMap[c.campaign_id]
-          newAllTime.push({ ...c, account_id:acc.id, account_name:acc.name, currency:acc.currency, status:info?.status||'UNKNOWN', objective:info?.objective||null })
+      async function processAcc(acc) {
+        const [statusD, histD, ...rest] = await Promise.all([
+          safe(`${API}/${acc.id}/campaigns?fields=id,status,objective,daily_budget&limit=500&access_token=${META_TOKEN}`),
+          safe(`${API}/${acc.id}/insights?fields=${INS}&date_preset=maximum&level=campaign&limit=200${ATT}&access_token=${META_TOKEN}`),
+          ...PERIODS.flatMap(p => [
+            safe(`${API}/${acc.id}/insights?fields=${INS}&date_preset=${p}&level=campaign&limit=200${ATT}&access_token=${META_TOKEN}`),
+            safe(`${API}/${acc.id}/insights?fields=actions,spend,impressions&date_preset=${p}&time_increment=1&level=account&limit=100${ATT}&access_token=${META_TOKEN}`),
+            safe(`${API}/${acc.id}/insights?fields=${AD_F}&date_preset=${p}&level=ad&limit=500${ATT}&access_token=${META_TOKEN}`),
+          ]),
+        ])
+
+        const accStatus = {}
+        ;(statusD.data||[]).forEach(c => { accStatus[c.id] = { status:c.status, objective:c.objective } })
+
+        ;(histD.data||[]).forEach(c => {
+          const info = accStatus[c.campaign_id]
+          newAllTime.push({ ...c, account_id:acc.id, account_name:acc.name, currency:acc.currency,
+            status:info?.status||'UNKNOWN', objective:info?.objective||null })
         })
-        // By period
-        for (const period of PERIODS) {
-          const d = await apiFetch(`${API}/${acc.id}/insights?fields=${INS}&date_preset=${period}&level=campaign&limit=200${ATT}&access_token=${META_TOKEN}`)
-          ;(d.data||[]).forEach(c => {
-            const info = statusMap[c.campaign_id]
-            newByPeriod[period].push({ ...c, account_id:acc.id, account_name:acc.name, currency:acc.currency, status:info?.status||'UNKNOWN', objective:info?.objective||null })
+
+        PERIODS.forEach((p, pi) => {
+          const periodD = rest[pi * 3]
+          const dailyD  = rest[pi * 3 + 1]
+          const adsD    = rest[pi * 3 + 2]
+
+          ;(periodD.data||[]).forEach(c => {
+            const info = accStatus[c.campaign_id]
+            newByPeriod[p].push({ ...c, account_id:acc.id, account_name:acc.name, currency:acc.currency,
+              status:info?.status||'UNKNOWN', objective:info?.objective||null })
           })
-        }
-      }
-
-      // Daily data by account
-      const newDailyData = {}
-      for (const period of PERIODS) {
-        const rows = []
-        for (const acc of activeAccs) {
-          const d = await apiFetch(`${API}/${acc.id}/insights?fields=actions,spend,impressions&date_preset=${period}&time_increment=1&level=account&limit=100${ATT}&access_token=${META_TOKEN}`)
-          ;(d.data||[]).forEach(row => rows.push({
-            date:row.date_start, account_name:acc.name,
-            msgs:parseMsgs(row.actions), spend:parseFloat(row.spend||0), impressions:parseInt(row.impressions||0),
-          }))
-        }
-        newDailyData[period] = rows.sort((a,b)=>a.date.localeCompare(b.date))
-      }
-
-      // Ad-level insights by period
-      const newAds = {}
-      for (const period of PERIODS) {
-        newAds[period] = []
-        for (const acc of activeAccs) {
-          const d = await apiFetch(`${API}/${acc.id}/insights?fields=${AD_F}&date_preset=${period}&level=ad&limit=500${ATT}&access_token=${META_TOKEN}`)
-          ;(d.data||[]).forEach(a => {
-            newAds[period].push({
+          ;(dailyD.data||[]).forEach(row => {
+            dailyRows[p].push({ date:row.date_start, account_name:acc.name,
+              msgs:parseMsgs(row.actions), spend:parseFloat(row.spend||0), impressions:parseInt(row.impressions||0) })
+          })
+          ;(adsD.data||[]).forEach(a => {
+            newAds[p].push({
               ad_id:a.ad_id, ad_name:a.ad_name, campaign_id:a.campaign_id, campaign_name:a.campaign_name,
               account_name:acc.name, impressions:parseInt(a.impressions||0), clicks:parseInt(a.clicks||0),
               spend:parseFloat(a.spend||0), ctr:parseFloat(a.ctr||0), cpc:parseFloat(a.cpc||0),
@@ -819,10 +811,17 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
               ) + parseMsgs(a.actions),
             })
           })
-        }
+        })
       }
 
-      setFreshData({ byPeriod:newByPeriod, allTime:newAllTime, dailyData:newDailyData, adsByPeriod:newAds })
+      const CONCURRENCY = 5
+      for (let i = 0; i < activeAccs.length; i += CONCURRENCY) {
+        await Promise.all(activeAccs.slice(i, i + CONCURRENCY).map(processAcc))
+      }
+
+      for (const p of PERIODS) dailyRows[p].sort((a,b) => a.date.localeCompare(b.date))
+
+      setFreshData({ byPeriod:newByPeriod, allTime:newAllTime, dailyData:dailyRows, adsByPeriod:newAds })
     } catch (err) {
       console.error('ReportTab fetch error:', err)
     } finally {
@@ -830,22 +829,25 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
     }
   }
 
-  // Auto-fetch once when accounts become available (handles race with loadAllData)
+  // Só auto-fetch se não tiver dados nas props (handleRefresh não rodou ainda)
   const hasFetched = useRef(false)
   useEffect(() => {
-    if (!hasFetched.current && activeAccs.length > 0) {
+    if (!hasFetched.current && activeAccs.length > 0 && allTimeProp.length === 0) {
       hasFetched.current = true
       fetchReportData()
     }
-  }, [activeAccs.length])
+  }, [activeAccs.length, allTimeProp.length])
 
   const hasFresh = !!freshData
 
   // Derive accounts from fresh data when available, so the dropdown stays in sync
   const freshAccounts = useMemo(() => {
     const src = freshData?.allTime ?? allTime
-    const s = new Set(src.map(c => c.account_name))
-    return ['all', ...Array.from(s)]
+    const s   = new Set(src.map(c => c.account_name))
+    const sorted = [...s].sort((a, b) =>
+      acctSortKey(a).localeCompare(acctSortKey(b), 'pt-BR')
+    )
+    return ['all', ...sorted]
   }, [freshData, allTime])
 
   const periodLabel = { last_7d:'7 dias', last_14d:'14 dias', last_30d:'30 dias', last_90d:'90 dias' }[reportPeriod]
@@ -951,7 +953,7 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
       {fetching && (
         <div style={{ display:'flex', alignItems:'center', gap:10, background:'#1a1f35',
           border:'1px solid #334155', borderRadius:10, padding:'10px 16px' }}>
-          <div style={{ width:14, height:14, border:'2px solid #334155', borderTop:'2px solid #6366f1',
+          <div style={{ width:14, height:14, border:'2px solid #334155', borderTop:'2px solid #9333ea',
             borderRadius:'50%', animation:'spin 0.8s linear infinite', flexShrink:0 }}/>
           <span style={{ fontSize:12, color:'#94a3b8' }}>
             Buscando dados atualizados da Meta API… isso pode levar alguns instantes.
@@ -968,7 +970,7 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
           {[['last_7d','7 dias'],['last_14d','14 dias'],['last_30d','30 dias'],['last_90d','90 dias']].map(([v,l])=>(
             <button key={v} onClick={()=>setReportPeriod(v)} style={{
               padding:'7px 18px', borderRadius:6, border:'none', cursor:'pointer', fontSize:13, fontWeight:500,
-              background: reportPeriod===v ? '#6366f1' : 'transparent',
+              background: reportPeriod===v ? '#9333ea' : 'transparent',
               color: reportPeriod===v ? '#fff' : '#94a3b8', transition:'all 0.15s'
             }}>{l}</button>
           ))}
@@ -979,18 +981,18 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
           {[['client','👤 Cliente'],['manager','🎯 Gestor']].map(([v,l])=>(
             <button key={v} onClick={()=>setReportView(v)} style={{
               padding:'7px 18px', borderRadius:6, border:'none', cursor:'pointer', fontSize:13, fontWeight:500,
-              background: reportView===v ? (v==='client' ? '#10b981' : '#6366f1') : 'transparent',
+              background: reportView===v ? (v==='client' ? '#10b981' : '#9333ea') : 'transparent',
               color: reportView===v ? '#fff' : '#94a3b8', transition:'all 0.15s'
             }}>{l}</button>
           ))}
         </div>
 
         {/* Account */}
-        <select value={accFilter} onChange={e=>setAccFilter(e.target.value)}
-          style={{ background:'#2d3748', color:'#e2e8f0', border:'1px solid #4a5568',
-            borderRadius:8, padding:'7px 14px', fontSize:13 }}>
-          {freshAccounts.map(a=><option key={a} value={a}>{a==='all'?'Todas as contas':a}</option>)}
-        </select>
+        <AccountPicker
+          value={accFilter}
+          onChange={v => setAccFilter(v)}
+          accounts={freshAccounts}
+        />
 
         {/* Refresh button */}
         <button
@@ -999,8 +1001,8 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
           title="Buscar dados atualizados da Meta API"
           style={{
             display:'flex', alignItems:'center', gap:6,
-            background:'#131720', border:`1px solid ${fetching ? '#334155' : '#6366f1'}`,
-            color: fetching ? '#64748b' : '#a5b4fc',
+            background:'#131720', border:`1px solid ${fetching ? '#334155' : '#9333ea'}`,
+            color: fetching ? '#64748b' : '#d8b4fe',
             borderRadius:8, padding:'7px 14px', cursor: fetching ? 'not-allowed' : 'pointer',
             fontSize:12, fontWeight:600, transition:'all 0.2s',
           }}>
@@ -1019,7 +1021,7 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
           style={{
             marginLeft:'auto',
             display:'flex', alignItems:'center', gap:8,
-            background: (exporting||fetching) ? '#334155' : 'linear-gradient(135deg,#6366f1,#8b5cf6)',
+            background: (exporting||fetching) ? '#334155' : 'linear-gradient(135deg,#9333ea,#a855f7)',
             border:'none', borderRadius:9, padding:'9px 20px',
             color:'#fff', fontSize:13, fontWeight:600,
             cursor: (exporting||fetching) ? 'not-allowed' : 'pointer',
@@ -1189,15 +1191,15 @@ function DailyView({ dailyCampaigns, accFilter }) {
                 title={active ? `${dayMsgs} msgs` : 'Sem dados'}
                 style={{
                   borderRadius:7, padding:'6px 2px', textAlign:'center', cursor: active ? 'pointer' : 'default',
-                  background: sel ? '#6366f1' : active ? '#2d3748' : 'transparent',
-                  border: sel ? '1.5px solid #818cf8' : active ? '1.5px solid #334155' : '1.5px solid transparent',
+                  background: sel ? '#9333ea' : active ? '#2d3748' : 'transparent',
+                  border: sel ? '1.5px solid #c084fc' : active ? '1.5px solid #334155' : '1.5px solid transparent',
                   transition:'all 0.12s', position:'relative',
                 }}>
                 <span style={{ fontSize:12, fontWeight: sel ? 700 : 400, color: sel ? '#fff' : active ? '#e2e8f0' : '#334155' }}>
                   {day}
                 </span>
                 {active && dayMsgs > 0 && (
-                  <div style={{ fontSize:9, color: sel?'#c7d2fe':'#10b981', fontWeight:700, marginTop:1 }}>
+                  <div style={{ fontSize:9, color: sel?'#e9d5ff':'#10b981', fontWeight:700, marginTop:1 }}>
                     {dayMsgs}
                   </div>
                 )}
@@ -1222,7 +1224,7 @@ function DailyView({ dailyCampaigns, accFilter }) {
         <div style={{ marginTop:14, display:'flex', flexDirection:'column', gap:5 }}>
           <p style={{ fontSize:11, color:'#64748b', fontWeight:600, marginBottom:2 }}>LEGENDA</p>
           {[
-            { bg:'#6366f1', border:'#818cf8', label:'Dia selecionado' },
+            { bg:'#9333ea', border:'#c084fc', label:'Dia selecionado' },
             { bg:'#2d3748', border:'#334155', label:'Dia com dados' },
             { bg:'transparent', border:'transparent', label:'Sem dados / fora do período', color:'#334155' },
           ].map((l,i) => (
@@ -1284,7 +1286,7 @@ function DailyView({ dailyCampaigns, accFilter }) {
                   ].map(([col,label]) => (
                     <th key={col} onClick={()=>thClick(col)} style={{
                       padding:'10px 12px', textAlign:'left', cursor:'pointer', whiteSpace:'nowrap', userSelect:'none',
-                      color: sortCol===col?'#6366f1':'#94a3b8', fontWeight:600
+                      color: sortCol===col?'#9333ea':'#94a3b8', fontWeight:600
                     }}>
                       {label}{sortCol===col?(sortD==='desc'?' ↓':' ↑'):''}
                     </th>
@@ -1308,14 +1310,14 @@ function DailyView({ dailyCampaigns, accFilter }) {
                         <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                           <div style={{ flex:1, background:'#2d3748', borderRadius:4, height:6, minWidth:60 }}>
                             <div style={{ width:`${barW}%`, height:'100%', borderRadius:4,
-                              background: r.msgs >= maxMsgs ? '#10b981' : '#6366f1', transition:'width 0.3s' }} />
+                              background: r.msgs >= maxMsgs ? '#10b981' : '#9333ea', transition:'width 0.3s' }} />
                           </div>
                           <span style={{ fontWeight:700, color: r.msgs>0?'#4ade80':'#64748b', minWidth:24, textAlign:'right' }}>
                             {r.msgs}
                           </span>
                         </div>
                       </td>
-                      <td style={{ padding:'10px 12px', color:'#6366f1', fontWeight:600, whiteSpace:'nowrap' }}>
+                      <td style={{ padding:'10px 12px', color:'#9333ea', fontWeight:600, whiteSpace:'nowrap' }}>
                         {fmtR$(r.spend, r.currency)}
                       </td>
                       <td style={{ padding:'10px 12px', whiteSpace:'nowrap' }}>
@@ -1340,7 +1342,7 @@ function DailyView({ dailyCampaigns, accFilter }) {
                   <td style={{ padding:'10px 12px' }}>
                     <span style={{ fontWeight:700, color:'#4ade80' }}>{totals.msgs}</span>
                   </td>
-                  <td style={{ padding:'10px 12px', color:'#6366f1', fontWeight:700 }}>{fmtR$(totals.spend)}</td>
+                  <td style={{ padding:'10px 12px', color:'#9333ea', fontWeight:700 }}>{fmtR$(totals.spend)}</td>
                   <td style={{ padding:'10px 12px', color:'#94a3b8' }}>{totals.impressions.toLocaleString('pt-BR')}</td>
                   <td style={{ padding:'10px 12px', color:'#94a3b8' }}>{totals.clicks}</td>
                   {selectedArr.length > 1 && <td />}
@@ -1354,8 +1356,163 @@ function DailyView({ dailyCampaigns, accFilter }) {
   )
 }
 
+// ─── ACCOUNT SORT KEY — ignora prefixos tipo "CA-", "[CN01] -" ───────────────
+function acctSortKey(name) {
+  if (!name || name === 'all') return ''
+  return name
+    .replace(/^\[.*?\]\s*[-–]\s*/i, '')
+    .replace(/^ca\s*[-–]\s*/i, '')
+    .trim()
+    .toLowerCase()
+}
+
+// ─── ACCOUNT PICKER — dropdown pesquisável ─────────────────────────────────────
+function AccountPicker({ value, onChange, accounts, style = {} }) {
+  const [search, setSearch] = useState('')
+  const [open, setOpen]     = useState(false)
+  const ref = useRef(null)
+
+  useEffect(() => {
+    function handle(e) {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false)
+    }
+    document.addEventListener('mousedown', handle)
+    return () => document.removeEventListener('mousedown', handle)
+  }, [])
+
+  const label    = value === 'all' ? 'Todas as contas' : value
+  const q        = search.toLowerCase()
+  const filtered = accounts.filter(a =>
+    a === 'all'
+      ? !q
+      : a.toLowerCase().includes(q) || acctSortKey(a).includes(q)
+  )
+
+  return (
+    <div ref={ref} style={{ position:'relative', ...style }}>
+      <button onClick={() => { setOpen(o => !o); setSearch('') }}
+        style={{ background:'#131720', color:'#e2e8f0', border:'1px solid #334155',
+          borderRadius:8, padding:'6px 12px', fontSize:12, cursor:'pointer',
+          display:'flex', alignItems:'center', gap:6, maxWidth:220, width:'100%' }}>
+        <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1, textAlign:'left' }}>
+          {label}
+        </span>
+        <span style={{ fontSize:9, color:'#64748b', flexShrink:0 }}>▼</span>
+      </button>
+
+      {open && (
+        <div style={{ position:'absolute', top:'calc(100% + 4px)', right:0, zIndex:300,
+          background:'#1e2130', border:'1px solid #334155', borderRadius:10,
+          boxShadow:'0 8px 32px rgba(0,0,0,0.6)', minWidth:260, maxWidth:340 }}>
+
+          <div style={{ padding:'8px 10px', borderBottom:'1px solid #2d3748' }}>
+            <input
+              autoFocus
+              type="text"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Buscar conta…"
+              style={{ width:'100%', boxSizing:'border-box', background:'#131720',
+                border:'1px solid #334155', color:'#e2e8f0', borderRadius:6,
+                padding:'6px 10px', fontSize:12, outline:'none' }}
+            />
+          </div>
+
+          <div style={{ maxHeight:280, overflowY:'auto' }}>
+            {filtered.length === 0 && (
+              <div style={{ padding:'10px 14px', fontSize:12, color:'#64748b' }}>
+                Nenhuma conta encontrada
+              </div>
+            )}
+            {filtered.map(a => (
+              <button key={a}
+                onClick={() => { onChange(a); setOpen(false); setSearch('') }}
+                style={{ display:'block', width:'100%', textAlign:'left', cursor:'pointer',
+                  background: value === a ? 'rgba(147,51,234,0.15)' : 'transparent',
+                  border:'none', borderLeft: value === a ? '2px solid #9333ea' : '2px solid transparent',
+                  color: value === a ? '#d8b4fe' : '#e2e8f0',
+                  padding:'8px 14px', fontSize:12 }}>
+                {a === 'all' ? 'Todas as contas' : a}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+const USERS = [
+  { username: 'Admin', password: 'Alto2026' },
+]
+
+function LoginScreen({ onLogin }) {
+  const [user, setUser] = useState('')
+  const [pass, setPass] = useState('')
+  const [error, setError] = useState('')
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const match = USERS.find(u => u.username === user && u.password === pass)
+    if (match) {
+      onLogin(match.username)
+    } else {
+      setError('Usuário ou senha incorretos.')
+    }
+  }
+
+  return (
+    <div style={{ minHeight:'100vh', background:'#0f1117', display:'flex', alignItems:'center', justifyContent:'center' }}>
+      <div style={{ background:'#1e2130', borderRadius:16, padding:'40px 48px', width:'100%', maxWidth:380,
+        border:'1px solid #2d3748', boxShadow:'0 0 40px rgba(0,0,0,0.5)' }}>
+        <div style={{ textAlign:'center', marginBottom:32 }}>
+          <img src="/logo.png" alt="Logo"
+            style={{ height:56, width:'auto', maxWidth:200, objectFit:'contain', display:'block', margin:'0 auto 16px' }}
+            onError={e => { e.target.style.display='none' }} />
+          <h1 style={{ fontSize:20, fontWeight:700, color:'#f1f5f9', margin:0 }}>Meta Ads Dashboard</h1>
+          <p style={{ fontSize:13, color:'#64748b', marginTop:6, marginBottom:0 }}>Faça login para continuar</p>
+        </div>
+        <form onSubmit={handleSubmit} style={{ display:'flex', flexDirection:'column', gap:14 }}>
+          <div>
+            <label style={{ fontSize:12, color:'#94a3b8', fontWeight:500, display:'block', marginBottom:6 }}>Usuário</label>
+            <input
+              type="text"
+              value={user}
+              onChange={e => { setUser(e.target.value); setError('') }}
+              autoFocus
+              style={{ width:'100%', boxSizing:'border-box', background:'#131720', border:'1px solid #334155',
+                color:'#e2e8f0', borderRadius:8, padding:'10px 14px', fontSize:14, outline:'none' }}
+            />
+          </div>
+          <div>
+            <label style={{ fontSize:12, color:'#94a3b8', fontWeight:500, display:'block', marginBottom:6 }}>Senha</label>
+            <input
+              type="password"
+              value={pass}
+              onChange={e => { setPass(e.target.value); setError('') }}
+              style={{ width:'100%', boxSizing:'border-box', background:'#131720', border:'1px solid #334155',
+                color:'#e2e8f0', borderRadius:8, padding:'10px 14px', fontSize:14, outline:'none' }}
+            />
+          </div>
+          {error && (
+            <p style={{ fontSize:12, color:'#f87171', margin:0, textAlign:'center' }}>{error}</p>
+          )}
+          <button type="submit"
+            style={{ background:'#9333ea', color:'#fff', border:'none', borderRadius:8, padding:'11px',
+              fontSize:14, fontWeight:600, cursor:'pointer', marginTop:4 }}>
+            Entrar
+          </button>
+        </form>
+      </div>
+    </div>
+  )
+}
+
 // ─── MAIN APP ─────────────────────────────────────────────────────────────────
 export default function App() {
+  const [loggedUser, setLoggedUser] = useState(null)
+
   const [allTime, setAllTime]     = useState([])
   const [byPeriod, setByPeriod]   = useState({})
   const [loading, setLoading]     = useState(true)
@@ -1391,7 +1548,16 @@ export default function App() {
   const [liveBalances, setLiveBalances]       = useState({})
   const [loadingBalances, setLoadingBalances] = useState(false)
   const [balanceFetchedAt, setBalanceFetchedAt] = useState(null)
-  const balanceFetchRef = useRef(null)
+  const balanceFetchRef    = useRef(null)
+  const autoRefreshedRef   = useRef(false)
+
+  useEffect(() => {
+    if (loggedUser && !autoRefreshedRef.current) {
+      autoRefreshedRef.current = true
+      handleRefresh()
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loggedUser])
 
   async function fetchLiveBalances(accounts, force = false) {
     if (!accounts.length) return
@@ -1425,14 +1591,16 @@ export default function App() {
 
   function loadAllData() {
     const bust = `?t=${Date.now()}`
+    const safeJson = (url, fallback) =>
+      fetch(url).then(r => r.ok ? r.json() : fallback).catch(() => fallback)
     return Promise.all([
-      fetch('/all_campaigns.json'      + bust).then(r => r.json()),
-      fetch('/campaigns_by_period.json'+ bust).then(r => r.json()),
-      fetch('/daily_data.json'         + bust).then(r => r.json()),
-      fetch('/daily_campaigns.json'    + bust).then(r => r.json()),
-      fetch('/ads_by_period.json'      + bust).then(r => r.json()).catch(() => ({})),
-      fetch('/last_update.json'        + bust).then(r => r.json()).catch(() => null),
-      fetch('/accounts.json'           + bust).then(r => r.json()).catch(() => []),
+      safeJson('/all_campaigns.json'      + bust, []),
+      safeJson('/campaigns_by_period.json'+ bust, {}),
+      safeJson('/daily_data.json'         + bust, {}),
+      safeJson('/daily_campaigns.json'    + bust, {}),
+      safeJson('/ads_by_period.json'      + bust, {}),
+      safeJson('/last_update.json'        + bust, null),
+      safeJson('/accounts.json'           + bust, []),
     ]).then(([all, period, daily, dailyCamp, ads, upd, accs]) => {
       setAllTime(all)
       setByPeriod(period)
@@ -1543,102 +1711,67 @@ export default function App() {
       }
 
       const allAccs    = Object.values(accsMap)
-      const activeAccs = allAccs.filter(a => a.status === 1)
+      const activeAccs = allAccs.filter(a => a.status !== 2)
       setLinkedAccounts(allAccs)
       setLiveBalances(Object.fromEntries(allAccs.map(a => [a.id, { balance: a.balance, amountSpent: a.amountSpent, spendCap: a.spendCap }])))
       emit(`  ✅ ${allAccs.length} conta(s) total | ${activeAccs.length} ativa(s) em ${allBms.length + 1} portfólio(s)`)
 
-      // ── 1. Status das campanhas ───────────────────────────────────
-      emit('Buscando status e orçamentos…')
-      const statusMap = {}
-      for (const acc of activeAccs) {
-        const d = await apiFetch(`${API}/${acc.id}/campaigns?fields=id,status,objective,daily_budget,lifetime_budget&limit=500&access_token=${META_TOKEN}`)
-        ;(d.data||[]).forEach(c => { statusMap[c.id] = { status:c.status, objective:c.objective, daily_budget:c.daily_budget||null } })
-      }
+      // ── 1–6. Todos os dados em paralelo por conta ────────────────
+      const CAMP_F = 'campaign_id,campaign_name,actions,spend,impressions,clicks,ctr,cpc'
+      const AD_F   = 'ad_id,ad_name,campaign_id,campaign_name,impressions,clicks,spend,ctr,cpc,actions'
 
-      // ── 2. Histórico total ────────────────────────────────────────
-      emit('Buscando métricas históricas (máximo)…')
       const allCampaigns = []
-      for (const acc of activeAccs) {
-        const d = await apiFetch(`${API}/${acc.id}/insights?fields=${INS_FIELDS}&date_preset=maximum&level=campaign&limit=200${ATT}&access_token=${META_TOKEN}`)
-        ;(d.data||[]).forEach(c => {
-          const info = statusMap[c.campaign_id]
+      const newByPeriod  = Object.fromEntries(PERIODS.map(p => [p, []]))
+      const dailyRows    = Object.fromEntries(PERIODS.map(p => [p, []]))
+      const byCampDate   = {}
+      const newAds       = Object.fromEntries(PERIODS.map(p => [p, []]))
+
+      let done = 0
+      emit(`Buscando dados de ${activeAccs.length} conta(s) em paralelo…`)
+
+      async function processAcc(acc) {
+        const safe = url => apiFetch(url).catch(() => ({ data: [] }))
+        const [statusD, histD, ...rest] = await Promise.all([
+          safe(`${API}/${acc.id}/campaigns?fields=id,status,objective,daily_budget,lifetime_budget&limit=500&access_token=${META_TOKEN}`),
+          safe(`${API}/${acc.id}/insights?fields=${INS_FIELDS}&date_preset=maximum&level=campaign&limit=200${ATT}&access_token=${META_TOKEN}`),
+          ...PERIODS.flatMap(p => [
+            safe(`${API}/${acc.id}/insights?fields=${INS_FIELDS}&date_preset=${p}&level=campaign&limit=200${ATT}&access_token=${META_TOKEN}`),
+            safe(`${API}/${acc.id}/insights?fields=actions,spend,impressions&date_preset=${p}&time_increment=1&level=account&limit=100${ATT}&access_token=${META_TOKEN}`),
+            safe(`${API}/${acc.id}/insights?fields=${AD_F}&date_preset=${p}&level=ad&limit=500${ATT}&access_token=${META_TOKEN}`),
+          ]),
+          safe(`${API}/${acc.id}/insights?fields=${CAMP_F}&date_preset=last_30d&time_increment=1&level=campaign&limit=500${ATT}&access_token=${META_TOKEN}`),
+        ])
+
+        const accStatus = {}
+        ;(statusD.data||[]).forEach(c => {
+          accStatus[c.id] = { status:c.status, objective:c.objective, daily_budget:c.daily_budget||null }
+        })
+
+        const campCount = (histD.data||[]).length
+        ;(histD.data||[]).forEach(c => {
+          const info = accStatus[c.campaign_id]
           allCampaigns.push({ ...c, account_id:acc.id, account_name:acc.name, currency:acc.currency,
             status:info?.status||'UNKNOWN', objective:info?.objective||null, daily_budget:info?.daily_budget||null })
         })
-        emit(`  ✓ ${acc.name} — ${d.data?.length||0} campanhas`)
-      }
-      setAllTime(allCampaigns)
 
-      // ── 3. Por período ────────────────────────────────────────────
-      emit('Buscando métricas por período…')
-      const newByPeriod = {}
-      for (const period of PERIODS) {
-        newByPeriod[period] = []
-        for (const acc of activeAccs) {
-          const d = await apiFetch(`${API}/${acc.id}/insights?fields=${INS_FIELDS}&date_preset=${period}&level=campaign&limit=200${ATT}&access_token=${META_TOKEN}`)
-          ;(d.data||[]).forEach(c => {
-            const info = statusMap[c.campaign_id]
-            newByPeriod[period].push({ ...c, account_id:acc.id, account_name:acc.name, currency:acc.currency,
+        PERIODS.forEach((p, pi) => {
+          const periodD = rest[pi * 3]
+          const dailyD  = rest[pi * 3 + 1]
+          const adsD    = rest[pi * 3 + 2]
+
+          ;(periodD.data||[]).forEach(c => {
+            const info = accStatus[c.campaign_id]
+            newByPeriod[p].push({ ...c, account_id:acc.id, account_name:acc.name, currency:acc.currency,
               status:info?.status||'UNKNOWN', objective:info?.objective||null })
           })
-        }
-        emit(`  ✓ ${period} — ${newByPeriod[period].length} campanhas`)
-      }
-      setByPeriod(newByPeriod)
-
-      // ── 4. Diário por conta ───────────────────────────────────────
-      emit('Buscando dados diários por conta…')
-      const newDailyData = {}
-      for (const period of PERIODS) {
-        const rows = []
-        for (const acc of activeAccs) {
-          const d = await apiFetch(`${API}/${acc.id}/insights?fields=actions,spend,impressions&date_preset=${period}&time_increment=1&level=account&limit=100${ATT}&access_token=${META_TOKEN}`)
-          ;(d.data||[]).forEach(row => rows.push({
-            date: row.date_start, account_name: acc.name,
-            msgs: parseMsgs(row.actions), spend: parseFloat(row.spend||0), impressions: parseInt(row.impressions||0),
-          }))
-        }
-        newDailyData[period] = rows.sort((a,b)=>a.date.localeCompare(b.date))
-      }
-      setDailyData(newDailyData)
-
-      // ── 5. Diário por campanha (30d) ──────────────────────────────
-      emit('Buscando dados diários por campanha…')
-      const CAMP_F = 'campaign_id,campaign_name,actions,spend,impressions,clicks,ctr,cpc'
-      const byCampDate = {}
-      for (const acc of activeAccs) {
-        const d = await apiFetch(`${API}/${acc.id}/insights?fields=${CAMP_F}&date_preset=last_30d&time_increment=1&level=campaign&limit=500${ATT}&access_token=${META_TOKEN}`)
-        ;(d.data||[]).forEach(row => {
-          const date = row.date_start
-          if (!byCampDate[date]) byCampDate[date] = []
-          byCampDate[date].push({
-            campaign_id:row.campaign_id, campaign_name:row.campaign_name,
-            account_name:acc.name, currency:acc.currency,
-            msgs:parseMsgs(row.actions), leads:parseMsgs(row.actions)+parseLeads(row.actions),
-            spend:parseFloat(row.spend||0), impressions:parseInt(row.impressions||0),
-            clicks:parseInt(row.clicks||0), ctr:parseFloat(row.ctr||0), cpc:parseFloat(row.cpc||0),
+          ;(dailyD.data||[]).forEach(row => {
+            dailyRows[p].push({ date:row.date_start, account_name:acc.name,
+              msgs:parseMsgs(row.actions), spend:parseFloat(row.spend||0), impressions:parseInt(row.impressions||0) })
           })
-        })
-        emit(`  ✓ ${acc.name}`)
-      }
-      for (const d of Object.keys(byCampDate)) byCampDate[d].sort((a,b)=>b.msgs-a.msgs)
-      setDailyCampaigns(byCampDate)
-
-      // ── 6. Criativos / anúncios por período (usado nos Relatórios) ────────────
-      emit('Buscando criativos por período…')
-      const AD_F = 'ad_id,ad_name,campaign_id,campaign_name,impressions,clicks,spend,ctr,cpc,actions'
-      const newAds = {}
-      for (const period of PERIODS) {
-        newAds[period] = []
-        for (const acc of activeAccs) {
-          const d = await apiFetch(`${API}/${acc.id}/insights?fields=${AD_F}&date_preset=${period}&level=ad&limit=500${ATT}&access_token=${META_TOKEN}`)
-          ;(d.data||[]).forEach(a => {
-            newAds[period].push({
-              ad_id:a.ad_id, ad_name:a.ad_name,
-              campaign_id:a.campaign_id, campaign_name:a.campaign_name,
-              account_name:acc.name,
-              impressions:parseInt(a.impressions||0), clicks:parseInt(a.clicks||0),
+          ;(adsD.data||[]).forEach(a => {
+            newAds[p].push({
+              ad_id:a.ad_id, ad_name:a.ad_name, campaign_id:a.campaign_id, campaign_name:a.campaign_name,
+              account_name:acc.name, impressions:parseInt(a.impressions||0), clicks:parseInt(a.clicks||0),
               spend:parseFloat(a.spend||0), ctr:parseFloat(a.ctr||0), cpc:parseFloat(a.cpc||0),
               msgs:parseMsgs(a.actions),
               leads: Math.max(
@@ -1647,9 +1780,36 @@ export default function App() {
               ) + parseMsgs(a.actions),
             })
           })
-        }
-        emit(`  ✓ ${period} — ${newAds[period].length} criativos`)
+        })
+
+        const campDayD = rest[PERIODS.length * 3]
+        ;(campDayD.data||[]).forEach(row => {
+          if (!byCampDate[row.date_start]) byCampDate[row.date_start] = []
+          byCampDate[row.date_start].push({
+            campaign_id:row.campaign_id, campaign_name:row.campaign_name,
+            account_name:acc.name, currency:acc.currency,
+            msgs:parseMsgs(row.actions), leads:parseMsgs(row.actions)+parseLeads(row.actions),
+            spend:parseFloat(row.spend||0), impressions:parseInt(row.impressions||0),
+            clicks:parseInt(row.clicks||0), ctr:parseFloat(row.ctr||0), cpc:parseFloat(row.cpc||0),
+          })
+        })
+
+        done++
+        emit(`  ✓ ${acc.name} — ${campCount} campanhas (${done}/${activeAccs.length})`)
       }
+
+      const CONCURRENCY = 5
+      for (let i = 0; i < activeAccs.length; i += CONCURRENCY) {
+        await Promise.all(activeAccs.slice(i, i + CONCURRENCY).map(processAcc))
+      }
+
+      for (const p of PERIODS) dailyRows[p].sort((a,b) => a.date.localeCompare(b.date))
+      for (const d of Object.keys(byCampDate)) byCampDate[d].sort((a,b) => b.msgs-a.msgs)
+
+      setAllTime(allCampaigns)
+      setByPeriod(newByPeriod)
+      setDailyData(dailyRows)
+      setDailyCampaigns(byCampDate)
       setAdsByPeriod(newAds)
 
       setLastUpdate(new Date())
@@ -1667,9 +1827,15 @@ export default function App() {
   }
 
   const accounts = useMemo(() => {
-    const s = new Set(allTime.map(c => c.account_name))
-    return ['all', ...Array.from(s)]
-  }, [allTime])
+    const s = new Set([
+      ...allTime.map(c => c.account_name),
+      ...linkedAccounts.map(a => a.name),
+    ])
+    const sorted = [...s].sort((a, b) =>
+      acctSortKey(a).localeCompare(acctSortKey(b), 'pt-BR')
+    )
+    return ['all', ...sorted]
+  }, [allTime, linkedAccounts])
 
   const filtered = useMemo(() => {
     const source = campPeriod === 'all'
@@ -2043,11 +2209,13 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
 
   if (loading) return (
     <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'100vh', flexDirection:'column', gap:16 }}>
-      <div style={{ width:44, height:44, border:'4px solid #334155', borderTop:'4px solid #6366f1', borderRadius:'50%', animation:'spin 1s linear infinite' }}/>
+      <div style={{ width:44, height:44, border:'4px solid #334155', borderTop:'4px solid #9333ea', borderRadius:'50%', animation:'spin 1s linear infinite' }}/>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
       <p style={{ color:'#94a3b8' }}>Carregando dados…</p>
     </div>
   )
+
+  if (!loggedUser) return <LoginScreen onLogin={u => setLoggedUser(u)} />
 
   return (
     <div style={{ minHeight:'100vh', background:'#0f1117', color:'#e2e8f0' }}>
@@ -2062,7 +2230,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:18 }}>
               <div style={{ display:'flex', alignItems:'center', gap:10 }}>
                 {refreshing
-                  ? <div style={{ width:18, height:18, border:'2px solid #334155', borderTop:'2px solid #6366f1',
+                  ? <div style={{ width:18, height:18, border:'2px solid #334155', borderTop:'2px solid #9333ea',
                       borderRadius:'50%', animation:'spin 0.8s linear infinite', flexShrink:0 }} />
                   : <span style={{ fontSize:18 }}>✅</span>
                 }
@@ -2082,7 +2250,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
               {refreshLog.length === 0
                 ? <span style={{ color:'#64748b' }}>Conectando à API Meta…</span>
                 : refreshLog.map((line, i) => (
-                  <span key={i} style={{ color: line.startsWith('✅') ? '#4ade80' : line.startsWith('❌') ? '#f87171' : line.startsWith('  ✓') ? '#6366f1' : '#94a3b8' }}>
+                  <span key={i} style={{ color: line.startsWith('✅') ? '#4ade80' : line.startsWith('❌') ? '#f87171' : line.startsWith('  ✓') ? '#9333ea' : '#94a3b8' }}>
                     {line}
                   </span>
                 ))
@@ -2119,7 +2287,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
 
             {linkedAccounts.length === 0 ? (
               <p style={{ color:'#64748b', fontSize:13 }}>
-                Nenhuma conta carregada ainda. Clique em <strong style={{ color:'#a5b4fc' }}>Atualizar dados</strong> para buscar as contas de todas as BMs vinculadas.
+                Nenhuma conta carregada ainda. Clique em <strong style={{ color:'#d8b4fe' }}>Atualizar dados</strong> para buscar as contas de todas as BMs vinculadas.
               </p>
             ) : (() => {
               const byBm = linkedAccounts.reduce((m, a) => {
@@ -2136,7 +2304,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                   <div style={{ display:'flex', flexDirection:'column', gap:16, maxHeight:460, overflowY:'auto' }}>
                     {Object.entries(byBm).map(([bmName, accs]) => (
                       <div key={bmName}>
-                        <div style={{ fontSize:11, fontWeight:700, color:'#6366f1', textTransform:'uppercase',
+                        <div style={{ fontSize:11, fontWeight:700, color:'#9333ea', textTransform:'uppercase',
                           letterSpacing:1, marginBottom:6, paddingBottom:4, borderBottom:'1px solid #1e2130' }}>
                           🏢 {bmName} ({accs.length})
                         </div>
@@ -2224,8 +2392,8 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
             style={{
               display:'flex', alignItems:'center', gap:6,
               background:'#131720',
-              border:`1px solid ${refreshing ? '#334155' : '#6366f1'}`,
-              color: refreshing ? '#64748b' : '#a5b4fc',
+              border:`1px solid ${refreshing ? '#334155' : '#9333ea'}`,
+              color: refreshing ? '#64748b' : '#d8b4fe',
               borderRadius:8, padding:'6px 14px', cursor: refreshing ? 'not-allowed' : 'pointer',
               fontSize:12, fontWeight:600, transition:'all 0.2s',
             }}>
@@ -2233,11 +2401,23 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
             {refreshing ? 'Atualizando…' : 'Atualizar dados'}
           </button>
 
-          <select value={accFilter} onChange={e=>setAccFilter(e.target.value)}
-            style={{ background:'#131720', color:'#e2e8f0', border:'1px solid #334155',
-              borderRadius:8, padding:'6px 12px', fontSize:12 }}>
-            {accounts.map(a=><option key={a} value={a}>{a==='all'?'Todas as contas':a}</option>)}
-          </select>
+          <AccountPicker
+            value={accFilter}
+            onChange={v => setAccFilter(v)}
+            accounts={accounts}
+          />
+
+          <button
+            onClick={() => setLoggedUser(null)}
+            title="Sair"
+            style={{
+              display:'flex', alignItems:'center', gap:5,
+              background:'#131720', border:'1px solid #334155',
+              color:'#94a3b8', borderRadius:8, padding:'6px 12px',
+              cursor:'pointer', fontSize:12, fontWeight:500,
+            }}>
+            ⏻ Sair
+          </button>
         </div>
       </div>
 
@@ -2246,8 +2426,8 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
         {TABS.map(t=>(
           <button key={t.id} onClick={()=>setTab(t.id)} style={{
             padding:'13px 18px', background:'none', border:'none', cursor:'pointer', fontSize:13, fontWeight:500,
-            color: tab===t.id?'#6366f1':'#94a3b8',
-            borderBottom: tab===t.id?'2px solid #6366f1':'2px solid transparent',
+            color: tab===t.id?'#9333ea':'#94a3b8',
+            borderBottom: tab===t.id?'2px solid #9333ea':'2px solid transparent',
             transition:'all 0.15s'
           }}>{t.label}</button>
         ))}
@@ -2266,7 +2446,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                 {[['all','Todo período'],['last_7d','7 dias'],['last_14d','14 dias'],['last_30d','30 dias'],['last_90d','90 dias']].map(([v,l])=>(
                   <button key={v} onClick={()=>setOverviewPeriod(v)} style={{
                     padding:'6px 14px', borderRadius:6, border:'none', cursor:'pointer', fontSize:12, fontWeight:500,
-                    background: overviewPeriod===v ? '#6366f1' : 'transparent',
+                    background: overviewPeriod===v ? '#9333ea' : 'transparent',
                     color: overviewPeriod===v ? '#fff' : '#94a3b8', transition:'all 0.15s'
                   }}>{l}</button>
                 ))}
@@ -2274,8 +2454,8 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
             </div>
 
             <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))', gap:14 }}>
-              <Kpi label="Gasto Total"        value={fmtR$(overviewTotals.spend)}                color="#6366f1"/>
-              <Kpi label="Impressões"         value={overviewTotals.imps.toLocaleString('pt-BR')} color="#8b5cf6"/>
+              <Kpi label="Gasto Total"        value={fmtR$(overviewTotals.spend)}                color="#9333ea"/>
+              <Kpi label="Impressões"         value={overviewTotals.imps.toLocaleString('pt-BR')} color="#a855f7"/>
               <Kpi label="Cliques"            value={overviewTotals.clicks.toLocaleString('pt-BR')} color="#ec4899"/>
               <Kpi label="Alcance"            value={overviewTotals.reach.toLocaleString('pt-BR')} color="#f59e0b"/>
               <Kpi label="Leads / Conversas"  value={overviewTotals.leads.toLocaleString('pt-BR')} color="#10b981"/>
@@ -2327,7 +2507,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
               <div style={{ display:'flex', alignItems:'center', gap:10 }}>
                 {loadingBalances ? (
                   <div style={{ display:'flex', alignItems:'center', gap:6, fontSize:11, color:'#64748b' }}>
-                    <div style={{ width:10, height:10, border:'2px solid #334155', borderTop:'2px solid #6366f1',
+                    <div style={{ width:10, height:10, border:'2px solid #334155', borderTop:'2px solid #9333ea',
                       borderRadius:'50%', animation:'spin 0.8s linear infinite' }}/>
                     buscando saldos…
                   </div>
@@ -2367,7 +2547,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                   {aiLoading === aiTarget
                     ? (
                       <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:14, padding:'32px 0' }}>
-                        <div style={{ width:36, height:36, border:'3px solid #334155', borderTop:'3px solid #6366f1',
+                        <div style={{ width:36, height:36, border:'3px solid #334155', borderTop:'3px solid #9333ea',
                           borderRadius:'50%', animation:'spin 1s linear infinite' }}/>
                         <p style={{ color:'#94a3b8', fontSize:13 }}>Analisando métricas com IA…</p>
                       </div>
@@ -2388,7 +2568,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                 {[['list','☰ Lista'],['daily','📅 Por Dia']].map(([v,l])=>(
                   <button key={v} onClick={()=>setCampView(v)} style={{
                     padding:'6px 16px', borderRadius:6, border:'none', cursor:'pointer', fontSize:12, fontWeight:600,
-                    background: campView===v ? (v==='daily'?'#0f766e':'#6366f1') : 'transparent',
+                    background: campView===v ? (v==='daily'?'#0f766e':'#9333ea') : 'transparent',
                     color: campView===v ? '#fff' : '#94a3b8', transition:'all 0.15s'
                   }}>{l}</button>
                 ))}
@@ -2403,7 +2583,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                   {[['all','Todo período'],['last_7d','7 dias'],['last_14d','14 dias'],['last_30d','30 dias']].map(([v,l])=>(
                     <button key={v} onClick={()=>setCampPeriod(v)} style={{
                       padding:'6px 12px', borderRadius:6, border:'none', cursor:'pointer', fontSize:12, fontWeight:500,
-                      background: campPeriod===v ? '#6366f1' : 'transparent',
+                      background: campPeriod===v ? '#9333ea' : 'transparent',
                       color: campPeriod===v ? '#fff' : '#94a3b8', transition:'all 0.15s'
                     }}>{l}</button>
                   ))}
@@ -2428,13 +2608,13 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                   <tr style={{ background:'#1e2130', borderBottom:'2px solid #334155' }}>
                     {[
                       ['campaign_name','Campanha'],['account_name','Conta'],
-                      ['spend','Gasto'],['saldo','Saldo'],['leads','Leads'],
+                      ['saldo','Saldo'],['spend','Gasto'],['leads','Leads'],
                       ['impressions','Impressões'],['clicks','Cliques'],
                       ['ctr','CTR'],['cpc','CPC'],['cpm','CPM'],['frequency','Frequência'],
                     ].map(([col,label])=>(
                       <th key={col} onClick={()=>toggleSort(col)} style={{
                         padding:'11px 10px', textAlign:'left', cursor:'pointer', whiteSpace:'nowrap',
-                        color:sortBy===col?'#6366f1':'#94a3b8', fontWeight:600, userSelect:'none' }}>
+                        color:sortBy===col?'#9333ea':'#94a3b8', fontWeight:600, userSelect:'none' }}>
                         {label}{sortBy===col?(sortDir==='desc'?' ↓':' ↑'):''}
                       </th>
                     ))}
@@ -2460,7 +2640,6 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                             opacity: wasPaused ? 0.55 : 1 }}>
                           <td style={{ padding:'9px 10px', maxWidth:240, color:'#f1f5f9', fontWeight:500 }}>{c.campaign_name}</td>
                           <td style={{ padding:'9px 10px', color:'#94a3b8', whiteSpace:'nowrap' }}>{c.account_name}</td>
-                          <td style={{ padding:'9px 10px', color:'#6366f1', fontWeight:600, whiteSpace:'nowrap' }}>{fmtR$(c.spend,c.currency)}</td>
                           {(() => {
                             const accBal    = accBalById[c.account_id]
                             const bal       = accBal?.balance ?? null
@@ -2475,11 +2654,12 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                                   ? <span style={{ color:'#334155', fontSize:10 }}>…</span>
                                   : displayBal != null
                                     ? fmtR$(displayBal, c.currency)
-                                    : isPostpaid ? <span style={{ fontSize:10, color:'#64748b' }}>Pós-pago</span> : '—'
+                                    : isPostpaid ? <span style={{ fontSize:10, color:'#64748b' }}>Cartão</span> : '—'
                                 }
                               </td>
                             )
                           })()}
+                          <td style={{ padding:'9px 10px', color:'#9333ea', fontWeight:600, whiteSpace:'nowrap' }}>{fmtR$(c.spend,c.currency)}</td>
                           <td style={{ padding:'9px 10px', color:leads>0?'#4ade80':'#64748b', fontWeight:600 }}>
                             {leads > 0 ? leads : '—'}
                             {cpl && <span style={{ fontSize:10, color:'#94a3b8', marginLeft:4 }}>({fmtR$(cpl,c.currency)})</span>}
@@ -2507,8 +2687,8 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                                   title="Sugestão da IA"
                                   style={{
                                     background: hasAi ? '#1e1b4b' : '#0f1117',
-                                    border: `1px solid ${hasAi?'#6366f1':'#334155'}`,
-                                    color: hasAi ? '#a5b4fc' : '#94a3b8',
+                                    border: `1px solid ${hasAi?'#9333ea':'#334155'}`,
+                                    color: hasAi ? '#d8b4fe' : '#94a3b8',
                                     borderRadius:6, padding:'5px 10px', cursor:'pointer', fontSize:11,
                                     display:'flex', alignItems:'center', gap:4, fontWeight:500
                                   }}>
@@ -2575,8 +2755,8 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                                   {aiSuggestions[c.campaign_id] && (
                                     <div style={{ marginTop:12, background:'#1e1b4b', border:'1px solid #4f46e5',
                                       borderRadius:10, padding:'12px 14px' }}>
-                                      <p style={{ fontSize:11, color:'#a5b4fc', fontWeight:700, marginBottom:8 }}>✨ Sugestão da IA</p>
-                                      <p style={{ fontSize:12, color:'#c7d2fe', lineHeight:1.7, whiteSpace:'pre-wrap' }}>
+                                      <p style={{ fontSize:11, color:'#d8b4fe', fontWeight:700, marginBottom:8 }}>✨ Sugestão da IA</p>
+                                      <p style={{ fontSize:12, color:'#e9d5ff', lineHeight:1.7, whiteSpace:'pre-wrap' }}>
                                         {aiSuggestions[c.campaign_id]}
                                       </p>
                                     </div>
@@ -2607,7 +2787,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                     <XAxis type="number" tick={{ fontSize:10, fill:'#94a3b8' }}/>
                     <YAxis type="category" dataKey="name" tick={{ fontSize:9, fill:'#94a3b8' }} width={140}/>
                     <Tooltip contentStyle={TOOLTIP_STYLE}/>
-                    <Bar dataKey="Gasto" fill="#6366f1" radius={[0,4,4,0]}/>
+                    <Bar dataKey="Gasto" fill="#9333ea" radius={[0,4,4,0]}/>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -2658,7 +2838,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                         )
                       }}/>
                     <Scatter data={filtered.slice(0,100).map(c=>({ cpm:parseFloat(c.cpm||0), ctr:parseFloat(c.ctr||0), name:c.campaign_name, spend:c.spend }))}
-                      fill="#8b5cf6" opacity={0.7}/>
+                      fill="#a855f7" opacity={0.7}/>
                   </ScatterChart>
                 </ResponsiveContainer>
               </div>
@@ -2669,7 +2849,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:18 }}>
                 <h3 style={{ fontSize:13, fontWeight:600, color:'#f1f5f9' }}>Evolução do Gasto Diário (últimos 30 dias)</h3>
                 {dailySpendData.length > 0 && (
-                  <span style={{ fontSize:12, color:'#6366f1', fontWeight:600 }}>
+                  <span style={{ fontSize:12, color:'#9333ea', fontWeight:600 }}>
                     Total: {fmtR$(dailySpendData.reduce((s,d)=>s+d.Gasto,0))}
                   </span>
                 )}
@@ -2685,7 +2865,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                     <XAxis dataKey="date" tick={{ fontSize:10, fill:'#94a3b8' }} interval="preserveStartEnd"/>
                     <YAxis tick={{ fontSize:10, fill:'#94a3b8' }} tickFormatter={v=>fmtR$(v)}/>
                     <Tooltip contentStyle={TOOLTIP_STYLE} formatter={v=>[fmtR$(v),'Gasto']}/>
-                    <Bar dataKey="Gasto" fill="#6366f1" radius={[3,3,0,0]}/>
+                    <Bar dataKey="Gasto" fill="#9333ea" radius={[3,3,0,0]}/>
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -2705,8 +2885,8 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                     <YAxis tick={{ fontSize:10, fill:'#94a3b8' }} tickFormatter={v=>fmtR$(v)}/>
                     <Tooltip contentStyle={TOOLTIP_STYLE} formatter={v=>[fmtR$(v)]}/>
                     <Legend wrapperStyle={{ fontSize:11, color:'#94a3b8' }}/>
-                    <Bar dataKey="7 dias"  fill="#6366f1" radius={[3,3,0,0]}/>
-                    <Bar dataKey="30 dias" fill="#8b5cf6" radius={[3,3,0,0]}/>
+                    <Bar dataKey="7 dias"  fill="#9333ea" radius={[3,3,0,0]}/>
+                    <Bar dataKey="30 dias" fill="#a855f7" radius={[3,3,0,0]}/>
                     <Bar dataKey="90 dias" fill="#a855f7" radius={[3,3,0,0]}/>
                   </BarChart>
                 </ResponsiveContainer>
@@ -2729,7 +2909,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:12,
                 padding:'16px 20px', borderBottom: aiAnalysis||analyzing ? '1px solid #334155' : 'none' }}>
                 <div style={{ display:'flex', alignItems:'center', gap:12 }}>
-                  <div style={{ width:36, height:36, borderRadius:10, background:'linear-gradient(135deg,#6366f1,#8b5cf6)',
+                  <div style={{ width:36, height:36, borderRadius:10, background:'linear-gradient(135deg,#9333ea,#a855f7)',
                     display:'flex', alignItems:'center', justifyContent:'center', fontSize:18 }}>🤖</div>
                   <div>
                     <div style={{ fontSize:14, fontWeight:700, color:'#f1f5f9' }}>Análise Estratégica IA</div>
@@ -2761,7 +2941,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                     disabled={analyzing}
                     style={{
                       display:'flex', alignItems:'center', gap:7,
-                      background: analyzing ? '#1e2130' : 'linear-gradient(135deg,#6366f1,#8b5cf6)',
+                      background: analyzing ? '#1e2130' : 'linear-gradient(135deg,#9333ea,#a855f7)',
                       border:'none', color:'#fff', borderRadius:9, padding:'8px 18px',
                       cursor: analyzing ? 'not-allowed' : 'pointer', fontSize:13, fontWeight:600,
                       opacity: analyzing ? 0.6 : 1,
@@ -2780,12 +2960,12 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                   {aiAnalysis
                     ? <AnalysisRenderer text={aiAnalysis} />
                     : <div style={{ display:'flex', gap:10, alignItems:'center', color:'#64748b', fontSize:13 }}>
-                        <div style={{ width:14, height:14, border:'2px solid #334155', borderTop:'2px solid #6366f1', borderRadius:'50%', animation:'spin 0.8s linear infinite' }} />
+                        <div style={{ width:14, height:14, border:'2px solid #334155', borderTop:'2px solid #9333ea', borderRadius:'50%', animation:'spin 0.8s linear infinite' }} />
                         Gerando análise…
                       </div>
                   }
                   {analyzing && aiAnalysis && (
-                    <span style={{ color:'#6366f1', animation:'pulse 1s ease infinite' }}>▌</span>
+                    <span style={{ color:'#9333ea', animation:'pulse 1s ease infinite' }}>▌</span>
                   )}
                 </div>
               )}
@@ -2796,7 +2976,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:12 }}>
                 <h3 style={{ fontSize:13, fontWeight:600, color:'#94a3b8' }}>
                   Alertas automáticos — {activeRec.length} campanha(s) ativa(s)
-                  {recAccFilter !== 'all' && <span style={{ color:'#6366f1', marginLeft:6 }}>· {recAccFilter}</span>}
+                  {recAccFilter !== 'all' && <span style={{ color:'#9333ea', marginLeft:6 }}>· {recAccFilter}</span>}
                 </h3>
                 <div style={{ display:'flex', gap:8 }}>
                   {['danger','warning','success','info'].map(type=>{

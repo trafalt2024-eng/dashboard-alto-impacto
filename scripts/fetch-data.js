@@ -9,7 +9,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PUBLIC_DIR = path.join(__dirname, '..', 'public')
 
 const TOKEN = process.env.META_ACCESS_TOKEN
-if (!TOKEN) throw new Error('META_ACCESS_TOKEN não definido. Configure o arquivo .env')
 const BASE   = 'https://graph.facebook.com/v21.0'
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -53,6 +52,7 @@ function log(msg) { process.stdout.write(msg + '\n') }
 // ── main ──────────────────────────────────────────────────────────────────────
 export async function fetchAll(onProgress) {
   const emit = onProgress || (() => {})
+  if (!TOKEN) throw new Error('META_ACCESS_TOKEN não definido. Configure o arquivo .env')
 
   // 0. Fetch all ad accounts — personal + all Business Managers
   emit('Buscando contas de anúncios vinculadas…')
