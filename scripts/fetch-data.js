@@ -70,14 +70,14 @@ export async function fetchAll(onProgress) {
     return all
   }
 
-  function addAccount(a, bmName) {
+  function addAccount(a) {
     const id = a.id.startsWith('act_') ? a.id : `act_${a.id}`
     if (!ACCOUNTS[id]) {
       ACCOUNTS[id] = {
         name: a.name,
         currency: a.currency || 'BRL',
         status: a.account_status,
-        bm: bmName || 'Pessoal',
+        bm: a.business?.name?.trim() || 'Pessoal',
         isPrepay:    a.is_prepay_account ?? null,
         balance:     a.balance      != null ? Math.round(parseFloat(a.balance))      / 100 : null,
         amountSpent: a.amount_spent != null ? Math.round(parseFloat(a.amount_spent)) / 100 : null,
@@ -86,37 +86,19 @@ export async function fetchAll(onProgress) {
     }
   }
 
-  const ACC_FIELDS = 'id,name,currency,account_status,balance,amount_spent,spend_cap,is_prepay_account'
+  const ACC_FIELDS = 'id,name,currency,account_status,balance,amount_spent,spend_cap,is_prepay_account,business'
   // account_statuses: 1=ativa 2=desabilitada 3=débito pendente 7=revisão de risco 8=liquidação pendente 9=período de carência
   const ALL_STATUSES = `&account_statuses=[1,2,3,7,8,9]`
 
-  // Personal ad accounts (with pagination, all statuses)
-  const personalAccs = await fetchAllPages(`${BASE}/me/adaccounts?fields=${ACC_FIELDS}${ALL_STATUSES}&limit=500&access_token=${TOKEN}`, 'me/adaccounts')
-  for (const a of personalAccs) addAccount(a, 'Pessoal')
-  emit(`  ✓ Conta pessoal: ${personalAccs.length} conta(s)`)
-
-  // Business Managers — get ALL pages (removes the old 100-BM cap)
-  const allBms = await fetchAllPages(`${BASE}/me/businesses?fields=id,name&limit=500&access_token=${TOKEN}`, 'me/businesses')
-  emit(`  ✓ ${allBms.length} Business Manager(s) encontrada(s)`)
-
-  for (const bm of allBms) {
-    let bmTotal = 0
-    for (const rel of ['owned_ad_accounts', 'client_ad_accounts']) {
-      try {
-        // ALL_STATUSES garante que contas desabilitadas/com problema de pagamento sejam incluídas
-        const accs = await fetchAllPages(`${BASE}/${bm.id}/${rel}?fields=${ACC_FIELDS}${ALL_STATUSES}&limit=500&access_token=${TOKEN}`, `${bm.name}/${rel}`)
-        for (const a of accs) addAccount(a, bm.name)
-        bmTotal += accs.length
-        if (accs.length > 0) emit(`    · ${bm.name} / ${rel === 'owned_ad_accounts' ? 'próprias' : 'clientes'}: ${accs.length} conta(s)`)
-      } catch (e) {
-        emit(`    ⚠ ${bm.name} / ${rel}: ${e.message}`)
-      }
-    }
-    if (bmTotal === 0) emit(`    · ${bm.name}: sem contas acessíveis`)
-  }
+  // Todas as contas de anúncio visíveis ao token — o campo `business` já traz o BM dono de cada conta,
+  // então não depende de me/businesses (que não retorna nada pra tokens de System User).
+  const allAccs = await fetchAllPages(`${BASE}/me/adaccounts?fields=${ACC_FIELDS}${ALL_STATUSES}&limit=500&access_token=${TOKEN}`, 'me/adaccounts')
+  for (const a of allAccs) addAccount(a)
+  const bmNames = new Set(Object.values(ACCOUNTS).map(a => a.bm))
+  emit(`  ✓ ${allAccs.length} conta(s) em ${bmNames.size} portfólio(s): ${[...bmNames].join(', ')}`)
 
   const activeCount = Object.values(ACCOUNTS).filter(a => a.status === 1).length
-  emit(`  ✅ Total: ${Object.keys(ACCOUNTS).length} contas (${activeCount} ativas) em ${allBms.length + 1} portfólio(s)`)
+  emit(`  ✅ Total: ${Object.keys(ACCOUNTS).length} contas (${activeCount} ativas) em ${bmNames.size} portfólio(s)`)
   fs.writeFileSync(
     path.join(PUBLIC_DIR, 'accounts.json'),
     JSON.stringify(Object.entries(ACCOUNTS).map(([id, info]) => ({ id, ...info })))

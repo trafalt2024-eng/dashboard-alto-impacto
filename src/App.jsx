@@ -24,16 +24,9 @@ function getCPA(c, type) {
   return v ? parseFloat(v) : null
 }
 
-// lead e onsite_conversion.lead reportam a mesma coisa em atribuições diferentes
-// onsite_conversion.lead_grouped é idêntico a onsite_conversion.lead — nunca somar os dois
+// Conta apenas conversas por mensagem — métrica "Resultados" do Gerenciador Meta
 function countLeads(c) {
-  const msgs    = getAction(c, 'onsite_conversion.messaging_conversation_started_7d')
-  const lead    = Math.max(
-    getAction(c, 'lead'),
-    getAction(c, 'onsite_conversion.lead')
-  )
-  const webLead = getAction(c, 'onsite_web_lead')
-  return msgs + lead + webLead
+  return getAction(c, 'onsite_conversion.messaging_conversation_started_7d')
 }
 
 // ─── recommendations ──────────────────────────────────────────────────────────
@@ -184,7 +177,7 @@ function AnalysisRenderer({ text }) {
 }
 
 // ─── REPORT GENERATOR ─────────────────────────────────────────────────────────
-function ClientReport({ data, period, accountFilter, dailyData, adsByPeriod }) {
+function ClientReport({ data, period, accountFilter, dailyData, adsByPeriod, periodLabel: labelProp }) {
   const list = useMemo(() => {
     let l = (data[period] || []).filter(c => parseFloat(c.spend||0) > 0)
     if (accountFilter !== 'all') l = l.filter(c => c.account_name === accountFilter)
@@ -253,13 +246,13 @@ function ClientReport({ data, period, accountFilter, dailyData, adsByPeriod }) {
   const positives = []
   if (t.cpl && t.cpl < 20) positives.push(`Custo por resultado muito competitivo: ${fmtR$(t.cpl)}`)
   if (t.ctr > 1.5) positives.push(`Taxa de cliques acima da média do mercado: ${fmtPct(t.ctr)}`)
-  if (t.leads > 0) positives.push(`${t.leads.toLocaleString('pt-BR')} conversões geradas no período (mensagens + leads)`)
+  if (t.leads > 0) positives.push(`${t.leads.toLocaleString('pt-BR')} conversas geradas por anúncio no período`)
   if (bestDay && bestDay.Mensagens > 0) positives.push(`Melhor dia de mensagens: ${bestDay.dia} com ${bestDay.Mensagens} conversas`)
   if (t.cpc < 1.0 && t.clicks > 100) positives.push(`Custo por clique eficiente: ${fmtR$(t.cpc)}`)
   if (t.reach > 10000) positives.push(`Alcance de ${t.reach.toLocaleString('pt-BR')} pessoas únicas`)
   if (positives.length === 0 && t.spend > 0) positives.push('Campanha em andamento com dados em acúmulo.')
 
-  const periodLabel = { last_7d:'7 dias', last_14d:'14 dias', last_30d:'30 dias', last_90d:'90 dias' }[period]
+  const periodLabel = labelProp ?? ({ last_7d:'7 dias', last_14d:'14 dias', last_30d:'30 dias', last_90d:'90 dias' }[period] ?? period)
 
   // Custom bar label
   const CustomBarLabel = ({ x, y, width, value }) => {
@@ -332,8 +325,8 @@ function ClientReport({ data, period, accountFilter, dailyData, adsByPeriod }) {
       {/* 3 KPIs */}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:16, marginBottom:24 }}>
         <Kpi label="Valor Investido"    value={fmtR$(t.spend)}                                sub={`${t.count} campanhas`}     color="#9333ea" large />
-        <Kpi label="Conversas / Leads"  value={t.leads.toLocaleString('pt-BR')}               sub="Mensagens + formulários"    color="#10b981" large />
-        <Kpi label="Custo por Resultado" value={t.cpl ? fmtR$(t.cpl) : '—'}                  sub="Investimento ÷ Conversões"  color="#f59e0b" large />
+        <Kpi label="Conversas"           value={t.leads.toLocaleString('pt-BR')}               sub="Conversas por mensagem"     color="#10b981" large />
+        <Kpi label="Custo por Conversa"  value={t.cpl ? fmtR$(t.cpl) : '—'}                  sub="Investimento ÷ Conversas"   color="#f59e0b" large />
       </div>
 
       {/* Gráfico de mensagens por dia */}
@@ -406,7 +399,7 @@ function ClientReport({ data, period, accountFilter, dailyData, adsByPeriod }) {
           {/* Top por conversas */}
           <div style={{ background:'#1e2130', border:'1px solid #2d3748', borderRadius:12, padding:'18px 20px' }}>
             <h3 style={{ fontSize:13, fontWeight:700, color:'#10b981', marginBottom:4 }}>🏆 Mais Conversas</h3>
-            <p style={{ fontSize:10, color:'#64748b', marginBottom:12 }}>Top criativos por leads/mensagens geradas</p>
+            <p style={{ fontSize:10, color:'#64748b', marginBottom:12 }}>Top criativos por conversas geradas</p>
             {topByLeads.length === 0 ? (
               <p style={{ color:'#64748b', fontSize:12 }}>Sem conversas no período.</p>
             ) : (
@@ -517,7 +510,7 @@ function ClientReport({ data, period, accountFilter, dailyData, adsByPeriod }) {
   )
 }
 
-function ManagerReport({ data, period, allTime, accountFilter }) {
+function ManagerReport({ data, period, allTime, accountFilter, periodLabel: labelProp }) {
   const list = useMemo(() => {
     let l = (data[period] || []).filter(c => parseFloat(c.spend||0) > 0)
     if (accountFilter !== 'all') l = l.filter(c => c.account_name === accountFilter)
@@ -534,7 +527,7 @@ function ManagerReport({ data, period, allTime, accountFilter }) {
   }, [allTime, accountFilter])
   const tAll = aggregate(allList)
 
-  const periodLabel = { last_7d:'7 dias', last_14d:'14 dias', last_30d:'30 dias', last_90d:'90 dias' }[period]
+  const periodLabel = labelProp ?? ({ last_7d:'7 dias', last_14d:'14 dias', last_30d:'30 dias', last_90d:'90 dias' }[period] ?? period)
 
   // by account in period
   const byAcc = useMemo(() => {
@@ -586,11 +579,11 @@ function ManagerReport({ data, period, allTime, accountFilter }) {
         <Kpi label="Impressões"         value={t.imps.toLocaleString('pt-BR')}        color="#a855f7" />
         <Kpi label="Cliques"            value={t.clicks.toLocaleString('pt-BR')}      color="#ec4899" />
         <Kpi label="Alcance"            value={t.reach.toLocaleString('pt-BR')}       color="#f59e0b" />
-        <Kpi label="Leads / Conversas"  value={t.leads.toLocaleString('pt-BR')}       color="#10b981" />
+        <Kpi label="Conversas"           value={t.leads.toLocaleString('pt-BR')}       color="#10b981" />
         <Kpi label="CTR"                value={fmtPct(t.ctr)}                         color="#3b82f6" />
         <Kpi label="CPC Médio"          value={fmtR$(t.cpc)}                          color="#f97316" />
         <Kpi label="CPM Médio"          value={fmtR$(t.cpm)}                          color="#a855f7" />
-        <Kpi label="CPL (Custo/Lead)"   value={t.cpl ? fmtR$(t.cpl) : '—'}          sub={t.leads>0?`${t.leads} leads`:undefined} color="#14b8a6" />
+        <Kpi label="Custo/Conversa"      value={t.cpl ? fmtR$(t.cpl) : '—'}          sub={t.leads>0?`${t.leads} conversas`:undefined} color="#14b8a6" />
         <Kpi label="Campanhas"          value={t.count}                               color="#64748b" />
       </div>
 
@@ -602,7 +595,7 @@ function ManagerReport({ data, period, allTime, accountFilter }) {
             <table style={{ width:'100%', borderCollapse:'collapse', fontSize:12 }}>
               <thead>
                 <tr style={{ background:'#1e2130', borderBottom:'2px solid #334155' }}>
-                  {['Conta','Gasto','Leads','CPL','CTR','CPC','Camp.'].map(h=>(
+                  {['Conta','Gasto','Conversas','Custo/Conv.','CTR','CPC','Camp.'].map(h=>(
                     <th key={h} style={{ padding:'10px 14px', textAlign:'left', color:'#94a3b8', fontWeight:600 }}>{h}</th>
                   ))}
                 </tr>
@@ -638,9 +631,9 @@ function ManagerReport({ data, period, allTime, accountFilter }) {
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:20 }}>
         {/* Top leads */}
         <div style={{ background:'#1e2130', borderRadius:12, padding:20 }}>
-          <h3 style={{ fontSize:13, fontWeight:600, color:'#4ade80', marginBottom:14 }}>🏆 Mais Leads no Período</h3>
+          <h3 style={{ fontSize:13, fontWeight:600, color:'#4ade80', marginBottom:14 }}>🏆 Mais Conversas no Período</h3>
           {topLeads.length === 0
-            ? <p style={{ color:'#64748b', fontSize:13 }}>Nenhuma campanha com leads registrados.</p>
+            ? <p style={{ color:'#64748b', fontSize:13 }}>Nenhuma campanha com conversas registradas.</p>
             : topLeads.map((c,i) => {
               const leads = countLeads(c)
               const cpl   = leads > 0 ? parseFloat(c.spend||0)/leads : null
@@ -649,7 +642,7 @@ function ManagerReport({ data, period, allTime, accountFilter }) {
                   padding:'8px 0', borderBottom:'1px solid #1a1f2e', gap:8, flexWrap:'wrap' }}>
                   <span style={{ fontSize:12, color:'#e2e8f0', flex:1 }}>{c.campaign_name?.slice(0,42)}{c.campaign_name?.length>42?'…':''}</span>
                   <div style={{ display:'flex', gap:12 }}>
-                    <span style={{ fontSize:12, color:'#4ade80', fontWeight:700 }}>{leads} leads</span>
+                    <span style={{ fontSize:12, color:'#4ade80', fontWeight:700 }}>{leads} conversas</span>
                     <span style={{ fontSize:12, color:'#94a3b8' }}>{cpl?fmtR$(cpl):''}</span>
                   </div>
                 </div>
@@ -683,7 +676,7 @@ function ManagerReport({ data, period, allTime, accountFilter }) {
           <table style={{ width:'100%', borderCollapse:'collapse', fontSize:12 }}>
             <thead>
               <tr style={{ background:'#1e2130', borderBottom:'2px solid #334155' }}>
-                {['Campanha','Conta','Gasto','Leads','CPL','Impressões','CTR','CPC','CPM','Freq.','Situação'].map(h=>(
+                {['Campanha','Conta','Gasto','Conversas','Custo/Conv.','Impressões','CTR','CPC','CPM','Freq.','Situação'].map(h=>(
                   <th key={h} style={{ padding:'10px 12px', textAlign:'left', color:'#94a3b8', fontWeight:600, whiteSpace:'nowrap' }}>{h}</th>
                 ))}
               </tr>
@@ -728,13 +721,17 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
   const [exporting,    setExporting]    = useState(false)
   const [fetching,     setFetching]     = useState(false)
   const [freshData,    setFreshData]    = useState(null)   // { byPeriod, allTime, dailyData, adsByPeriod }
+  const [customData,   setCustomData]   = useState(null)
+  const [customFrom,   setCustomFrom]   = useState(() => { const d = new Date(); d.setDate(d.getDate()-30); return d.toISOString().slice(0,10) })
+  const [customTo,     setCustomTo]     = useState(() => new Date().toISOString().slice(0,10))
+  const [fetchingCust, setFetchingCust] = useState(false)
   const reportRef = useRef(null)
 
   // Fresh data overrides stale props; falls back to props if fetch never ran
-  const byPeriod    = freshData?.byPeriod    ?? byPeriodProp
+  const byPeriod    = { ...(freshData?.byPeriod    ?? byPeriodProp),    ...(customData ? { custom: customData.byPeriod.custom }    : {}) }
   const allTime     = freshData?.allTime     ?? allTimeProp
-  const dailyData   = freshData?.dailyData   ?? dailyDataProp
-  const adsByPeriod = freshData?.adsByPeriod ?? adsByPeriodProp
+  const dailyData   = { ...(freshData?.dailyData   ?? dailyDataProp),   ...(customData ? { custom: customData.dailyData.custom }   : {}) }
+  const adsByPeriod = { ...(freshData?.adsByPeriod ?? adsByPeriodProp), ...(customData ? { custom: customData.adsByPeriod.custom } : {}) }
 
   const activeAccs = useMemo(() => linkedAccounts || [], [linkedAccounts])
 
@@ -763,16 +760,30 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
       const dailyRows   = Object.fromEntries(PERIODS.map(p => [p, []]))
       const newAds      = Object.fromEntries(PERIODS.map(p => [p, []]))
 
-      const safe = url => apiFetch(url).catch(() => ({ data: [] }))
-
       async function processAcc(acc) {
+        const safeAll = async (startUrl) => {
+          const all = []
+          let next = startUrl
+          while (next) {
+            let d = null
+            for (let attempt = 0; attempt < 2 && !d; attempt++) {
+              try { d = await apiFetch(next) }
+              catch { if (attempt === 0) await new Promise(r => setTimeout(r, 2500)) }
+            }
+            if (!d) break
+            ;(d.data || []).forEach(x => all.push(x))
+            next = d.paging?.next || null
+            if (all.length > 5000) break
+          }
+          return { data: all }
+        }
         const [statusD, histD, ...rest] = await Promise.all([
-          safe(`${API}/${acc.id}/campaigns?fields=id,status,objective,daily_budget&limit=500&access_token=${META_TOKEN}`),
-          safe(`${API}/${acc.id}/insights?fields=${INS}&date_preset=maximum&level=campaign&limit=200${ATT}&access_token=${META_TOKEN}`),
+          safeAll(`${API}/${acc.id}/campaigns?fields=id,status,objective,daily_budget&limit=500&access_token=${META_TOKEN}`),
+          safeAll(`${API}/${acc.id}/insights?fields=${INS}&date_preset=maximum&level=campaign&limit=500${ATT}&access_token=${META_TOKEN}`),
           ...PERIODS.flatMap(p => [
-            safe(`${API}/${acc.id}/insights?fields=${INS}&date_preset=${p}&level=campaign&limit=200${ATT}&access_token=${META_TOKEN}`),
-            safe(`${API}/${acc.id}/insights?fields=actions,spend,impressions&date_preset=${p}&time_increment=1&level=account&limit=100${ATT}&access_token=${META_TOKEN}`),
-            safe(`${API}/${acc.id}/insights?fields=${AD_F}&date_preset=${p}&level=ad&limit=500${ATT}&access_token=${META_TOKEN}`),
+            safeAll(`${API}/${acc.id}/insights?fields=${INS}&date_preset=${p}&level=campaign&limit=500${ATT}&access_token=${META_TOKEN}`),
+            safeAll(`${API}/${acc.id}/insights?fields=actions,spend,impressions&date_preset=${p}&time_increment=1&level=account&limit=200${ATT}&access_token=${META_TOKEN}`),
+            safeAll(`${API}/${acc.id}/insights?fields=${AD_F}&date_preset=${p}&level=ad&limit=500${ATT}&access_token=${META_TOKEN}`),
           ]),
         ])
 
@@ -805,10 +816,7 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
               account_name:acc.name, impressions:parseInt(a.impressions||0), clicks:parseInt(a.clicks||0),
               spend:parseFloat(a.spend||0), ctr:parseFloat(a.ctr||0), cpc:parseFloat(a.cpc||0),
               msgs:parseMsgs(a.actions),
-              leads: Math.max(
-                parseInt((a.actions||[]).find(x=>x.action_type==='lead')?.value||0),
-                parseInt((a.actions||[]).find(x=>x.action_type==='onsite_conversion.lead')?.value||0)
-              ) + parseMsgs(a.actions),
+              leads: parseMsgs(a.actions),
             })
           })
         })
@@ -826,6 +834,91 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
       console.error('ReportTab fetch error:', err)
     } finally {
       setFetching(false)
+    }
+  }
+
+  async function fetchCustomRange() {
+    if (fetching || fetchingCust || !activeAccs.length || !customFrom || !customTo) return
+    setFetchingCust(true)
+    try {
+      const API = 'https://graph.facebook.com/v21.0'
+      const timeRange = encodeURIComponent(JSON.stringify({ since: customFrom, until: customTo }))
+      const INS = 'campaign_id,campaign_name,impressions,clicks,spend,reach,frequency,ctr,cpc,cpm,cpp,actions,cost_per_action_type,unique_clicks,unique_ctr'
+      const AD_F = 'ad_id,ad_name,campaign_id,campaign_name,impressions,clicks,spend,ctr,cpc,actions'
+      const ATT = `&action_attribution_windows=['7d_click','1d_view']`
+
+      async function apiFetch(url) {
+        const r = await fetch(url)
+        const d = await r.json()
+        if (d.error) throw new Error(d.error.message)
+        return d
+      }
+      function parseMsgs(actions) {
+        return parseInt((actions||[]).find(a=>a.action_type==='onsite_conversion.messaging_conversation_started_7d')?.value||0)
+      }
+
+      const customCamps = []
+      const customDaily = []
+      const customAds   = []
+
+      async function processAcc(acc) {
+        const safeAll = async (startUrl) => {
+          const all = []
+          let next = startUrl
+          while (next) {
+            let d = null
+            for (let attempt = 0; attempt < 2 && !d; attempt++) {
+              try { d = await apiFetch(next) }
+              catch { if (attempt === 0) await new Promise(r => setTimeout(r, 2500)) }
+            }
+            if (!d) break
+            ;(d.data || []).forEach(x => all.push(x))
+            next = d.paging?.next || null
+            if (all.length > 5000) break
+          }
+          return { data: all }
+        }
+        const [statusD, periodD, dailyD, adsD] = await Promise.all([
+          safeAll(`${API}/${acc.id}/campaigns?fields=id,status,objective,daily_budget&limit=500&access_token=${META_TOKEN}`),
+          safeAll(`${API}/${acc.id}/insights?fields=${INS}&time_range=${timeRange}&level=campaign&limit=500${ATT}&access_token=${META_TOKEN}`),
+          safeAll(`${API}/${acc.id}/insights?fields=actions,spend,impressions&time_range=${timeRange}&time_increment=1&level=account&limit=200${ATT}&access_token=${META_TOKEN}`),
+          safeAll(`${API}/${acc.id}/insights?fields=${AD_F}&time_range=${timeRange}&level=ad&limit=500${ATT}&access_token=${META_TOKEN}`),
+        ])
+        const accStatus = {}
+        ;(statusD.data||[]).forEach(c => { accStatus[c.id] = { status:c.status, objective:c.objective } })
+        ;(periodD.data||[]).forEach(c => {
+          const info = accStatus[c.campaign_id]
+          customCamps.push({ ...c, account_id:acc.id, account_name:acc.name, currency:acc.currency,
+            status:info?.status||'UNKNOWN', objective:info?.objective||null })
+        })
+        ;(dailyD.data||[]).forEach(row => {
+          customDaily.push({ date:row.date_start, account_name:acc.name,
+            msgs:parseMsgs(row.actions), spend:parseFloat(row.spend||0), impressions:parseInt(row.impressions||0) })
+        })
+        ;(adsD.data||[]).forEach(a => {
+          customAds.push({
+            ad_id:a.ad_id, ad_name:a.ad_name, campaign_id:a.campaign_id, campaign_name:a.campaign_name,
+            account_name:acc.name, impressions:parseInt(a.impressions||0), clicks:parseInt(a.clicks||0),
+            spend:parseFloat(a.spend||0), ctr:parseFloat(a.ctr||0), cpc:parseFloat(a.cpc||0),
+            msgs:parseMsgs(a.actions),
+            leads: Math.max(
+              parseInt((a.actions||[]).find(x=>x.action_type==='lead')?.value||0),
+              parseInt((a.actions||[]).find(x=>x.action_type==='onsite_conversion.lead')?.value||0)
+            ) + parseMsgs(a.actions),
+          })
+        })
+      }
+
+      const CONCURRENCY = 5
+      for (let i = 0; i < activeAccs.length; i += CONCURRENCY) {
+        await Promise.all(activeAccs.slice(i, i + CONCURRENCY).map(processAcc))
+      }
+      customDaily.sort((a,b) => a.date.localeCompare(b.date))
+      setCustomData({ byPeriod:{ custom:customCamps }, dailyData:{ custom:customDaily }, adsByPeriod:{ custom:customAds } })
+    } catch (err) {
+      console.error('Custom range fetch error:', err)
+    } finally {
+      setFetchingCust(false)
     }
   }
 
@@ -850,7 +943,9 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
     return ['all', ...sorted]
   }, [freshData, allTime])
 
-  const periodLabel = { last_7d:'7 dias', last_14d:'14 dias', last_30d:'30 dias', last_90d:'90 dias' }[reportPeriod]
+  const periodLabel = reportPeriod === 'custom'
+    ? `${customFrom} a ${customTo}`
+    : ({ last_7d:'7 dias', last_14d:'14 dias', last_30d:'30 dias', last_90d:'90 dias' }[reportPeriod] ?? reportPeriod)
   const viewLabel   = reportView === 'client' ? 'Cliente' : 'Gestor'
   const accountSlug = accFilter === 'all' ? 'Todas-Contas' : accFilter.replace(/\s+/g,'-')
 
@@ -950,13 +1045,13 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
     <div style={{ display:'flex', flexDirection:'column', gap:20 }}>
 
       {/* Status bar — loading / fresh / stale */}
-      {fetching && (
+      {(fetching || fetchingCust) && (
         <div style={{ display:'flex', alignItems:'center', gap:10, background:'#1a1f35',
           border:'1px solid #334155', borderRadius:10, padding:'10px 16px' }}>
           <div style={{ width:14, height:14, border:'2px solid #334155', borderTop:'2px solid #9333ea',
             borderRadius:'50%', animation:'spin 0.8s linear infinite', flexShrink:0 }}/>
           <span style={{ fontSize:12, color:'#94a3b8' }}>
-            Buscando dados atualizados da Meta API… isso pode levar alguns instantes.
+            {fetchingCust ? 'Buscando período personalizado da Meta API…' : 'Buscando dados atualizados da Meta API…'} isso pode levar alguns instantes.
           </span>
         </div>
       )}
@@ -967,7 +1062,7 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
 
         {/* Period */}
         <div style={{ display:'flex', gap:1, background:'#0f1117', borderRadius:8, padding:3 }}>
-          {[['last_7d','7 dias'],['last_14d','14 dias'],['last_30d','30 dias'],['last_90d','90 dias']].map(([v,l])=>(
+          {[['last_7d','7 dias'],['last_14d','14 dias'],['last_30d','30 dias'],['last_90d','90 dias'],['custom','Personalizado']].map(([v,l])=>(
             <button key={v} onClick={()=>setReportPeriod(v)} style={{
               padding:'7px 18px', borderRadius:6, border:'none', cursor:'pointer', fontSize:13, fontWeight:500,
               background: reportPeriod===v ? '#9333ea' : 'transparent',
@@ -975,6 +1070,36 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
             }}>{l}</button>
           ))}
         </div>
+
+        {/* Custom date range inputs */}
+        {reportPeriod === 'custom' && (
+          <div style={{ display:'flex', gap:8, alignItems:'center', flexWrap:'wrap' }}>
+            <input type="date" value={customFrom} max={customTo}
+              onChange={e => setCustomFrom(e.target.value)}
+              style={{ background:'#0f1117', border:'1px solid #334155', borderRadius:6,
+                padding:'6px 10px', color:'#f1f5f9', fontSize:12 }} />
+            <span style={{ color:'#64748b', fontSize:12 }}>até</span>
+            <input type="date" value={customTo} min={customFrom}
+              max={new Date().toISOString().slice(0,10)}
+              onChange={e => setCustomTo(e.target.value)}
+              style={{ background:'#0f1117', border:'1px solid #334155', borderRadius:6,
+                padding:'6px 10px', color:'#f1f5f9', fontSize:12 }} />
+            <button onClick={fetchCustomRange} disabled={fetchingCust || fetching}
+              style={{
+                display:'flex', alignItems:'center', gap:6,
+                background:'#131720', border:`1px solid ${fetchingCust ? '#334155' : '#9333ea'}`,
+                color: fetchingCust ? '#64748b' : '#d8b4fe',
+                borderRadius:8, padding:'6px 14px', cursor: fetchingCust ? 'not-allowed' : 'pointer',
+                fontSize:12, fontWeight:600, transition:'all 0.2s',
+              }}>
+              <span style={{ display:'inline-block', animation: fetchingCust ? 'spin 0.8s linear infinite' : 'none' }}>↻</span>
+              {fetchingCust ? 'Buscando…' : 'Buscar'}
+            </button>
+            {customData && !fetchingCust && (
+              <span style={{ fontSize:11, color:'#4ade80' }}>● dados carregados</span>
+            )}
+          </div>
+        )}
 
         {/* View */}
         <div style={{ display:'flex', gap:1, background:'#0f1117', borderRadius:8, padding:3 }}>
@@ -1039,8 +1164,8 @@ function ReportTab({ byPeriod: byPeriodProp, allTime: allTimeProp, dailyData: da
       <div ref={reportRef} style={{ background:'#13161e', borderRadius:16, padding:'28px 32px', border:'1px solid #2d3748',
         opacity: fetching ? 0.5 : 1, transition:'opacity 0.3s', pointerEvents: fetching ? 'none' : 'auto' }}>
         {reportView === 'client'
-          ? <ClientReport  data={byPeriod} period={reportPeriod} accountFilter={accFilter} dailyData={dailyData} adsByPeriod={adsByPeriod}/>
-          : <ManagerReport data={byPeriod} period={reportPeriod} allTime={allTime} accountFilter={accFilter}/>
+          ? <ClientReport  data={byPeriod} period={reportPeriod} accountFilter={accFilter} dailyData={dailyData} adsByPeriod={adsByPeriod} periodLabel={periodLabel}/>
+          : <ManagerReport data={byPeriod} period={reportPeriod} allTime={allTime} accountFilter={accFilter} periodLabel={periodLabel}/>
         }
       </div>
     </div>
@@ -1645,12 +1770,7 @@ export default function App() {
       return parseInt((actions||[]).find(a=>a.action_type==='onsite_conversion.messaging_conversation_started_7d')?.value||0)
     }
     function parseLeads(actions) {
-      const lead    = Math.max(
-        parseInt((actions||[]).find(a=>a.action_type==='lead')?.value||0),
-        parseInt((actions||[]).find(a=>a.action_type==='onsite_conversion.lead')?.value||0)
-      )
-      const webLead = parseInt((actions||[]).find(a=>a.action_type==='onsite_web_lead')?.value||0)
-      return lead + webLead
+      return parseInt((actions||[]).find(a=>a.action_type==='onsite_conversion.messaging_conversation_started_7d')?.value||0)
     }
 
     try {
@@ -1670,11 +1790,11 @@ export default function App() {
         return all
       }
 
-      function addAcc(a, bm) {
+      function addAcc(a) {
         const id = a.id.startsWith('act_') ? a.id : `act_${a.id}`
         if (!accsMap[id]) accsMap[id] = {
           id, name: a.name, currency: a.currency||'BRL',
-          status: a.account_status, bm: bm||'Pessoal',
+          status: a.account_status, bm: a.business?.name?.trim() || 'Pessoal',
           isPrepay:    a.is_prepay_account ?? null,
           balance:     a.balance      != null ? parseFloat(a.balance)      / 100 : null,
           amountSpent: a.amount_spent != null ? parseFloat(a.amount_spent) / 100 : null,
@@ -1682,39 +1802,21 @@ export default function App() {
         }
       }
 
-      // 0a. Contas pessoais (com paginação, todos os status)
-      const ACC_FIELDS = 'id,name,currency,account_status,balance,amount_spent,spend_cap,is_prepay_account'
+      // Todas as contas de anúncio visíveis ao token — o campo `business` já traz o BM dono de cada conta,
+      // então não depende de me/businesses (que não retorna nada pra tokens de System User).
+      const ACC_FIELDS = 'id,name,currency,account_status,balance,amount_spent,spend_cap,is_prepay_account,business'
       // account_statuses: 1=ativa 2=desabilitada 3=débito pendente 7=revisão de risco 8=liquidação pendente 9=período de carência
       const ALL_STATUSES = `&account_statuses=[1,2,3,7,8,9]`
-      const personalAccs = await fetchAllPages(`${API}/me/adaccounts?fields=${ACC_FIELDS}${ALL_STATUSES}&limit=500&access_token=${META_TOKEN}`)
-      personalAccs.forEach(a => addAcc(a, 'Pessoal'))
-      emit(`  ✓ Conta pessoal: ${personalAccs.length} conta(s)`)
-
-      // 0b. Business Managers (com paginação — pega TODAS as BMs vinculadas)
-      const allBms = await fetchAllPages(`${API}/me/businesses?fields=id,name&limit=500&access_token=${META_TOKEN}`)
-      emit(`  ✓ ${allBms.length} Business Manager(s) encontrada(s)`)
-
-      for (const bm of allBms) {
-        let bmTotal = 0
-        for (const rel of ['owned_ad_accounts', 'client_ad_accounts']) {
-          try {
-            // ALL_STATUSES garante que contas desabilitadas/com problema de pagamento sejam incluídas
-            const accs = await fetchAllPages(`${API}/${bm.id}/${rel}?fields=${ACC_FIELDS}${ALL_STATUSES}&limit=500&access_token=${META_TOKEN}`)
-            accs.forEach(a => addAcc(a, bm.name))
-            bmTotal += accs.length
-            if (accs.length > 0) emit(`    · ${bm.name} / ${rel === 'owned_ad_accounts' ? 'próprias' : 'clientes'}: ${accs.length} conta(s)`)
-          } catch (e) {
-            emit(`    ⚠ ${bm.name} / ${rel}: ${e.message}`)
-          }
-        }
-        if (bmTotal === 0) emit(`    · ${bm.name}: sem contas acessíveis`)
-      }
+      const rawAccs = await fetchAllPages(`${API}/me/adaccounts?fields=${ACC_FIELDS}${ALL_STATUSES}&limit=500&access_token=${META_TOKEN}`)
+      rawAccs.forEach(a => addAcc(a))
+      const bmNames = new Set(Object.values(accsMap).map(a => a.bm))
+      emit(`  ✓ ${rawAccs.length} conta(s) em ${bmNames.size} portfólio(s): ${[...bmNames].join(', ')}`)
 
       const allAccs    = Object.values(accsMap)
       const activeAccs = allAccs.filter(a => a.status !== 2)
       setLinkedAccounts(allAccs)
       setLiveBalances(Object.fromEntries(allAccs.map(a => [a.id, { balance: a.balance, amountSpent: a.amountSpent, spendCap: a.spendCap }])))
-      emit(`  ✅ ${allAccs.length} conta(s) total | ${activeAccs.length} ativa(s) em ${allBms.length + 1} portfólio(s)`)
+      emit(`  ✅ ${allAccs.length} conta(s) total | ${activeAccs.length} ativa(s) em ${bmNames.size} portfólio(s)`)
 
       // ── 1–6. Todos os dados em paralelo por conta ────────────────
       const CAMP_F = 'campaign_id,campaign_name,actions,spend,impressions,clicks,ctr,cpc'
@@ -1730,16 +1832,32 @@ export default function App() {
       emit(`Buscando dados de ${activeAccs.length} conta(s) em paralelo…`)
 
       async function processAcc(acc) {
-        const safe = url => apiFetch(url).catch(() => ({ data: [] }))
+        // Paginação automática + retry em falha transitória
+        const safeAll = async (startUrl) => {
+          const all = []
+          let next = startUrl
+          while (next) {
+            let d = null
+            for (let attempt = 0; attempt < 2 && !d; attempt++) {
+              try { d = await apiFetch(next) }
+              catch { if (attempt === 0) await new Promise(r => setTimeout(r, 2500)) }
+            }
+            if (!d) break
+            ;(d.data || []).forEach(x => all.push(x))
+            next = d.paging?.next || null
+            if (all.length > 5000) break
+          }
+          return { data: all }
+        }
         const [statusD, histD, ...rest] = await Promise.all([
-          safe(`${API}/${acc.id}/campaigns?fields=id,status,objective,daily_budget,lifetime_budget&limit=500&access_token=${META_TOKEN}`),
-          safe(`${API}/${acc.id}/insights?fields=${INS_FIELDS}&date_preset=maximum&level=campaign&limit=200${ATT}&access_token=${META_TOKEN}`),
+          safeAll(`${API}/${acc.id}/campaigns?fields=id,status,objective,daily_budget,lifetime_budget&limit=500&access_token=${META_TOKEN}`),
+          safeAll(`${API}/${acc.id}/insights?fields=${INS_FIELDS}&date_preset=maximum&level=campaign&limit=500${ATT}&access_token=${META_TOKEN}`),
           ...PERIODS.flatMap(p => [
-            safe(`${API}/${acc.id}/insights?fields=${INS_FIELDS}&date_preset=${p}&level=campaign&limit=200${ATT}&access_token=${META_TOKEN}`),
-            safe(`${API}/${acc.id}/insights?fields=actions,spend,impressions&date_preset=${p}&time_increment=1&level=account&limit=100${ATT}&access_token=${META_TOKEN}`),
-            safe(`${API}/${acc.id}/insights?fields=${AD_F}&date_preset=${p}&level=ad&limit=500${ATT}&access_token=${META_TOKEN}`),
+            safeAll(`${API}/${acc.id}/insights?fields=${INS_FIELDS}&date_preset=${p}&level=campaign&limit=500${ATT}&access_token=${META_TOKEN}`),
+            safeAll(`${API}/${acc.id}/insights?fields=actions,spend,impressions&date_preset=${p}&time_increment=1&level=account&limit=200${ATT}&access_token=${META_TOKEN}`),
+            safeAll(`${API}/${acc.id}/insights?fields=${AD_F}&date_preset=${p}&level=ad&limit=500${ATT}&access_token=${META_TOKEN}`),
           ]),
-          safe(`${API}/${acc.id}/insights?fields=${CAMP_F}&date_preset=last_30d&time_increment=1&level=campaign&limit=500${ATT}&access_token=${META_TOKEN}`),
+          safeAll(`${API}/${acc.id}/insights?fields=${CAMP_F}&date_preset=last_30d&time_increment=1&level=campaign&limit=500&action_attribution_windows=['1d_click','1d_view']&access_token=${META_TOKEN}`),
         ])
 
         const accStatus = {}
@@ -1774,10 +1892,7 @@ export default function App() {
               account_name:acc.name, impressions:parseInt(a.impressions||0), clicks:parseInt(a.clicks||0),
               spend:parseFloat(a.spend||0), ctr:parseFloat(a.ctr||0), cpc:parseFloat(a.cpc||0),
               msgs:parseMsgs(a.actions),
-              leads: Math.max(
-                parseInt((a.actions||[]).find(x=>x.action_type==='lead')?.value||0),
-                parseInt((a.actions||[]).find(x=>x.action_type==='onsite_conversion.lead')?.value||0)
-              ) + parseMsgs(a.actions),
+              leads: parseMsgs(a.actions),
             })
           })
         })
@@ -1788,7 +1903,7 @@ export default function App() {
           byCampDate[row.date_start].push({
             campaign_id:row.campaign_id, campaign_name:row.campaign_name,
             account_name:acc.name, currency:acc.currency,
-            msgs:parseMsgs(row.actions), leads:parseMsgs(row.actions)+parseLeads(row.actions),
+            msgs:parseMsgs(row.actions), leads:parseMsgs(row.actions),
             spend:parseFloat(row.spend||0), impressions:parseInt(row.impressions||0),
             clicks:parseInt(row.clicks||0), ctr:parseFloat(row.ctr||0), cpc:parseFloat(row.cpc||0),
           })
@@ -2458,7 +2573,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
               <Kpi label="Impressões"         value={overviewTotals.imps.toLocaleString('pt-BR')} color="#a855f7"/>
               <Kpi label="Cliques"            value={overviewTotals.clicks.toLocaleString('pt-BR')} color="#ec4899"/>
               <Kpi label="Alcance"            value={overviewTotals.reach.toLocaleString('pt-BR')} color="#f59e0b"/>
-              <Kpi label="Leads / Conversas"  value={overviewTotals.leads.toLocaleString('pt-BR')} color="#10b981"/>
+              <Kpi label="Conversas"           value={overviewTotals.leads.toLocaleString('pt-BR')} color="#10b981"/>
               <Kpi label="CTR Médio"          value={fmtPct(overviewTotals.ctr)}                   color="#3b82f6"/>
               <Kpi label="CPC Médio"          value={fmtR$(overviewTotals.cpc)}                    color="#f97316"/>
               <Kpi label="CPM Médio"          value={fmtR$(overviewTotals.cpm)}                    color="#a855f7"/>
@@ -2728,8 +2843,7 @@ Seja direto, use os dados reais para justificar cada ponto. Não repita óbvios.
                                       ['CPL', cpl?fmtR$(cpl,c.currency):'—'],
                                       ['Cliques Únicos', parseInt(c.unique_clicks||0).toLocaleString('pt-BR')],
                                       ['CTR Único', fmtPct(c.unique_ctr)],
-                                      ['Conversas 7d', getAction(c,'onsite_conversion.messaging_conversation_started_7d')],
-                                      ['Leads Diretos', getAction(c,'lead')+getAction(c,'onsite_conversion.lead')],
+                                      ['Conversas', getAction(c,'onsite_conversion.messaging_conversation_started_7d')],
                                       ['Engajamentos', getAction(c,'post_engagement')],
                                       ['Views Vídeo', getAction(c,'video_view')],
                                     ].map(([k,v])=>(
